@@ -19,6 +19,34 @@ The keypad is drawn from a theme file. Three are built in, and you switch betwee
 
 Every key shows three things: its own function, its `2nd` function (amber) and its `alpha` character (teal).
 
+### Your own faceplates
+
+Under Faceplate in the menu:
+
+- **Copy and edit** (on a built-in faceplate) or **Edit** (on one of yours) opens the editor.
+- **Export** shares the current faceplate as a `.json` file.
+- **Import** adds a faceplate from a file. Opening or sharing a `.json` faceplate to Graphti from another app
+  does the same. Importing a file with the id of one of your faceplates replaces it; one with a built-in's id
+  is added as a copy.
+- **Delete** removes one of yours. The built-in three can only be copied.
+
+A file that can't drive the calculator (a key missing or repeated, a key off the faceplate or smaller than 20
+units, a colour that isn't `#RRGGBB`) is refused with the list of problems. The format is in
+[Themes](themes.md).
+
+### The editor
+
+- **Tap** a key or the screen to select it. Tap empty space to edit the faceplate as a whole.
+- **Drag** to move it. **Drag the round handle** at its corner to resize it.
+- **Snap** keeps positions and sizes on a 2-unit grid.
+- **Undo** steps back through every change.
+- For a key: its label, `2nd` and alpha legends, whether legends sit above the key, on it or are hidden, and
+  its style. The key still does the same thing on the calculator; only what's printed on it changes.
+- The colours of a key's style (top, bottom, label, edge) change every key in that style.
+- For the screen: bezel, glass and dot colours. For the faceplate: its name, body colours and legend colours.
+- Keys that overlap another are outlined in red. Saving is still allowed, but they are hard to press.
+- **Save** checks the faceplate first and lists anything that would stop it working.
+
 ## Screen
 
 - **Reflective** (default): separate dots, a faint grid and a soft shadow, like an unlit LCD.

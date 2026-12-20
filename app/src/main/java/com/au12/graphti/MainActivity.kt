@@ -68,6 +68,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import androidx.compose.material3.Text
 
 class MainActivity : ComponentActivity() {
     private val app get() = application as GraphtiApp
@@ -197,7 +198,7 @@ class MainActivity : ComponentActivity() {
     private companion object { const val REWIND_EVERY_MS = 20_000L }
 }
 
-private val GraphtiColors = darkColorScheme(
+internal val GraphtiColors = darkColorScheme(
     primary = Color(0xFFE6AD48), onPrimary = Color(0xFF1B1D21),
     secondary = Color(0xFF6CC3BB), onSecondary = Color(0xFF12201F),
     background = Color(0xFF2A2E35), onBackground = Color(0xFFEEF0F3),
@@ -222,13 +223,16 @@ private fun GraphtiScreen(app: GraphtiApp, activity: MainActivity) {
     var varsLoading by remember { mutableStateOf(false) }
     var csv by remember { mutableStateOf<com.au12.graphti.core.CalcFiles.Csv?>(null) }
     val settings = app.settings
-    val theme = remember(settings.themeId) { app.themes.byId(settings.themeId) }
+    val allThemes by app.themes.library.all.collectAsState()
+    val theme = remember(settings.themeId, allThemes) { app.themes.byId(settings.themeId) }
+    var editing by remember { mutableStateOf<com.au12.graphti.theme.Theme?>(null) }
+    var themeProblems by remember { mutableStateOf<List<String>?>(null) }
     var deskOpen by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
     var dialog by remember { mutableStateOf<DeskDialog?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    activity.keyboardToCalculator = !deskOpen && !menuOpen && dialog == null
+    activity.keyboardToCalculator = !deskOpen && !menuOpen && dialog == null && editing == null
 
     val tape = remember(deskVersion) { app.tape.all() }
     val notes = remember(deskVersion) { app.notes.list() }
@@ -307,6 +311,33 @@ private fun GraphtiScreen(app: GraphtiApp, activity: MainActivity) {
         }
     }
 
+    fun importTheme(uri: Uri) {
+        scope.launch {
+            val text = withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching {
+                    activity.contentResolver.openInputStream(uri)!!.use { it.readNBytes(com.au12.graphti.theme.ThemeLibrary.MAX_BYTES + 1) }.toString(Charsets.UTF_8)
+                }.getOrNull()
+            }
+            if (text == null) { snackbar.showSnackbar("That file couldn't be read."); return@launch }
+            when (val r = app.themes.library.import(text)) {
+                is com.au12.graphti.theme.ThemeLibrary.ImportResult.Added -> {
+                    settings.setTheme(r.theme.id)
+                    app.log.note("Imported theme ${r.theme.id}${if (r.replaced) " (replaced)" else ""}")
+                    snackbar.showSnackbar(if (r.replaced) "Updated ${r.theme.name}" else "Added ${r.theme.name}")
+                }
+                is com.au12.graphti.theme.ThemeLibrary.ImportResult.Refused -> themeProblems = r.problems
+            }
+        }
+    }
+
+    fun exportTheme() {
+        val t = theme
+        val f = File(File(activity.cacheDir, "shared").apply { mkdirs() }, "${t.id}.json")
+        f.writeText(app.themes.library.exportText(t.id))
+        activity.shareFile(f, "application/json", "Share ${t.name}")
+    }
+
+    val themePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) importTheme(uri) }
     val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) sendPicked(uri) }
     val csvPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) openCsv(uri) }
 
@@ -315,7 +346,8 @@ private fun GraphtiScreen(app: GraphtiApp, activity: MainActivity) {
         if (machine == null) return@LaunchedEffect          // handled once a calculator is running
         activity.incoming.value = null
         val name = activity.displayName(uri).lowercase()
-        if (name.endsWith(".csv") || name.endsWith(".txt") || name.endsWith(".tsv")) openCsv(uri) else sendPicked(uri)
+        if (name.endsWith(".json")) importTheme(uri)
+        else if (name.endsWith(".csv") || name.endsWith(".txt") || name.endsWith(".tsv")) openCsv(uri) else sendPicked(uri)
     }
 
     BackHandler(enabled = deskOpen) { deskOpen = false }
@@ -417,7 +449,40 @@ private fun GraphtiScreen(app: GraphtiApp, activity: MainActivity) {
                 onDebugLogChange = { settings.setDebugLogOn(it); app.log.enabled = it },
                 onShareLog = activity::shareDebugLog,
                 onSmartSpeedChange = { settings.setSmartSpeedOn(it); app.emulator.smartSpeed = it },
+                isBuiltIn = app.themes.library::isBuiltIn,
+                onEditTheme = {
+                    menuOpen = false; deskOpen = false
+                    editing = if (app.themes.library.isBuiltIn(theme.id)) app.themes.library.copyOf(theme) else theme
+                },
+                onExportTheme = { menuOpen = false; exportTheme() },
+                onImportTheme = { menuOpen = false; themePicker.launch(arrayOf("application/json", "text/*", "application/octet-stream")) },
+                onDeleteTheme = {
+                    menuOpen = false
+                    val name = theme.name
+                    if (app.themes.library.delete(theme.id)) { settings.setTheme(com.au12.graphti.core.Settings.DEFAULT_THEME); say("Deleted $name") }
+                },
             )
+        }
+        themeProblems?.let { p ->
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { themeProblems = null },
+                title = { Text("That faceplate couldn't be added") },
+                text = { Text(p.take(12).joinToString("\n") { "• $it" } + if (p.size > 12) "\n…and ${p.size - 12} more" else "") },
+                confirmButton = { androidx.compose.material3.TextButton(onClick = { themeProblems = null }) { Text("OK") } },
+            )
+        }
+        editing?.let { t ->
+            com.au12.graphti.ui.ThemeEditor(t,
+                onSave = { edited ->
+                    val problems = app.themes.library.save(edited)
+                    if (problems.isEmpty()) {
+                        settings.setTheme(edited.id); editing = null
+                        app.log.note("Saved theme ${edited.id}")
+                        say("Saved ${edited.name}")
+                    }
+                    problems
+                },
+                onClose = { editing = null })
         }
     }
 }

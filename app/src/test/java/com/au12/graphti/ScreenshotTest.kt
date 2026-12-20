@@ -105,6 +105,18 @@ class ScreenshotTest {
         return ScreenShot.fromPixels(px)
     }
 
+    @Test fun editor() {
+        val assets = ApplicationProvider.getApplicationContext<android.app.Application>().assets
+        val theme = ThemeJson.decode(assets.open("themes/classic-five.json").bufferedReader().use { it.readText() })
+            .let { it.copy(id = "classic-five-copy", name = "Classic five (copy)") }
+        val sin = theme.keys.indexOfFirst { it.key == "sin" }
+        captureRoboImage(File(out, "mobile-editor.png").path) {
+            androidx.compose.material3.MaterialTheme(colorScheme = GraphtiColors) {
+                com.au12.graphti.ui.ThemeEditor(theme, onSave = { emptyList() }, onClose = {}, startSelected = com.au12.graphti.theme.EditTarget.Key(sin))
+            }
+        }
+    }
+
     @Test fun desk() {
         val assets = ApplicationProvider.getApplicationContext<android.app.Application>().assets
         val theme = ThemeJson.decode(assets.open("themes/classic-five.json").bufferedReader().use { it.readText() })

@@ -3,6 +3,8 @@ package com.au12.graphti.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -68,7 +70,7 @@ fun Welcome(onImport: () -> Unit, onDemo: () -> Unit) {
 }
 
 /** Opened by double-tapping the screen. */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun MenuSheet(
     themes: List<Theme>,
@@ -81,13 +83,27 @@ fun MenuSheet(
     onShareLog: () -> Unit,
     osStatus: com.au12.graphti.core.OsStatus? = null,
     onSmartSpeedChange: (Boolean) -> Unit = {},
+    isBuiltIn: (String) -> Boolean = { true },
+    onEditTheme: () -> Unit = {},
+    onExportTheme: () -> Unit = {},
+    onImportTheme: () -> Unit = {},
+    onDeleteTheme: () -> Unit = {},
 ) {
     var confirmReset by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
             Section("Faceplate")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (t in themes) FilterChip(selected = settings.themeId == t.id, onClick = { settings.setTheme(t.id) }, label = { Text(t.name) })
+            }
+            val current = themes.firstOrNull { it.id == settings.themeId } ?: themes.firstOrNull()
+            val builtIn = current == null || isBuiltIn(current.id)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextButton(onClick = onEditTheme) { Text(if (builtIn) "Copy and edit" else "Edit") }
+                TextButton(onClick = onExportTheme) { Text("Export") }
+                TextButton(onClick = onImportTheme) { Text("Import") }
+                if (!builtIn) TextButton(onClick = { confirmDelete = true }) { Text("Delete") }
             }
             Section("Screen")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -127,6 +143,15 @@ fun MenuSheet(
             Spacer(Modifier.height(8.dp))
             Text("Graphti ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+    }
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text("Delete this faceplate?") },
+            text = { Text("It is removed from this phone. Export it first if you want to keep a copy.") },
+            confirmButton = { TextButton(onClick = { confirmDelete = false; onDeleteTheme() }) { Text("Delete") } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
+        )
     }
     if (confirmReset) {
         AlertDialog(

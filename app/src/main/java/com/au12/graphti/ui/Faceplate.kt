@@ -209,7 +209,7 @@ fun lcdArea(theme: Theme, fit: Fit): LcdArea {
 
 private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG)
 
-private fun DrawScope.drawFaceplate(theme: Theme, fit: Fit, typeface: Typeface, pressed: Map<String, Boolean>) {
+internal fun DrawScope.drawFaceplate(theme: Theme, fit: Fit, typeface: Typeface, pressed: Map<String, Boolean>) {
     val s = fit.scale
     labelPaint.typeface = typeface
 

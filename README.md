@@ -13,6 +13,7 @@ draws a faceplate made for thumbs, and it is growing the things a phone can do t
 
 - **Runs the real calculator.** Load a ROM made from your own calculator and it boots, pixel for pixel.
 - **Faceplates as themes.** Three layouts are built in. Every key shows its main, `2nd` and `alpha` function.
+- **Make your own faceplate.** Drag keys around, resize them, relabel and recolour them, and share the result as a file.
 - **A screen that looks like a screen.** Crisp, reflective (dot grid and soft shadow) or backlit.
 - **Made for touch.** Multi-touch keys, haptic clicks, and quick taps are never missed. Drag and pinch graphs.
 - **No waiting.** Smart speed runs the calculator up to 4 times faster while it works.
@@ -33,9 +34,9 @@ part you touch.
 
 ## Screenshots
 
-| Classic five | The desk | Menu row | Big pad |
-|---|---|---|---|
-| <img src="docs/screenshots/mobile-classic-five.png" width="200" alt="Classic five faceplate"> | <img src="docs/screenshots/mobile-desk.png" width="200" alt="The desk with paper tape and sticky notes"> | <img src="docs/screenshots/mobile-menu-row.png" width="200" alt="Menu row faceplate"> | <img src="docs/screenshots/mobile-big-pad.png" width="200" alt="Big pad faceplate"> |
+| Classic five | The desk | Menu row | Big pad | Editor |
+|---|---|---|---|---|
+| <img src="docs/screenshots/mobile-classic-five.png" width="160" alt="Classic five faceplate"> | <img src="docs/screenshots/mobile-desk.png" width="160" alt="The desk with paper tape and sticky notes"> | <img src="docs/screenshots/mobile-menu-row.png" width="160" alt="Menu row faceplate"> | <img src="docs/screenshots/mobile-big-pad.png" width="160" alt="Big pad faceplate"> | <img src="docs/screenshots/mobile-editor.png" width="160" alt="The faceplate editor with a key selected"> |
 
 The screens and printouts in these pictures are made up by the test suite, not calculator software.
 

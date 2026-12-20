@@ -4,11 +4,14 @@
 
 _Updated 2026-12-20._
 
-- **Released:** v0.4.0, files and the guidebook.
+- **Released:** v0.5.0, your own faceplates (editor, import, export).
 - **In progress:** nothing half done.
-- **Next step:** v0.5.0, your own themes: import and export theme JSON (validate with `ThemeValidator`,
-  refuse bad files with the problem list), then the in-app editor (drag keys to move, handles to resize,
-  edit labels and colours, snap to grid, undo; reorder nothing with buttons). Add a theme screenshot test.
+- **Next step:** v1.0.0 groundwork: landscape layout first (the faceplate beside the desk, or a wide theme
+  chosen automatically), then tablet and a one-handed mode (faceplate scaled toward one side). Theme JSON
+  could gain an optional landscape variant. Then polish and complete docs. v1.0.0 itself waits for Adam to
+  try a build on his phone with his ROM; the touch-the-screen items wait for his debug log.
+- **Editor ideas not built:** adding plates (the shapes behind keys), editing key radius and text size,
+  and pinch to zoom the editor canvas. Add if Adam asks.
 - **Tape as text idea:** the core has `GetRealAns` (interface/state.c), which reads Ans through the variable
   table the same validated way Files does. That could add the answer as text to each printout without any
   undocumented address. Try it once a real-OS debug log confirms Files can read the variable table.
@@ -31,6 +34,11 @@ _Updated 2026-12-20._
   fix first.
 
 ## Shipped
+
+### v0.5.0
+- Faceplate editor: move, resize, labels, legend placement, styles, colours, snap, undo, overlap warnings.
+- Import and export faceplates as JSON; delete your own.
+- New G icon.
 
 ### v0.4.0
 - Send calculator files in from Files, or by opening or sharing them to Graphti.
@@ -65,10 +73,6 @@ _Updated 2026-12-20._
 ### After a real-OS debug log: touch the screen
 - Tap a menu row to choose it, tap an old entry to reuse it, tap a graph to place the cursor.
 - Paper tape printouts as text: copy an answer, reuse an entry.
-
-### v0.5.0: your own themes
-- Import and export theme files.
-- In-app editor: drag keys to move and resize, edit labels, colours and shapes.
 
 ### v1.0.0
 - Landscape, tablet and one-handed layouts.

@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.5.0 — 2026-12-20
+
+Make the faceplate yours: edit any layout on the phone, and share faceplates as files.
+
+### Added
+- **Faceplate editor.** Copy a built-in faceplate or edit your own. Tap a key to select it, drag it to move it, drag the round handle to resize it. Change what's printed on each key, where its legends go and its style. Change the colours of each key style, the screen and the body. Snap to a grid, undo every step, and see overlapping keys outlined in red.
+- **Import and export.** Share a faceplate as a JSON file, and add one from a file or by opening it from another app. A file that isn't a usable faceplate is refused with a list of what's wrong.
+- **Delete your own faceplates** from the menu. The built-in three can't be changed or deleted, only copied.
+
+### Changed
+- **New icon:** a G made of screen dots, sitting on calculator-style graph axes.
+
 ## v0.4.0 — 2026-12-20
 
 Programs and lists move between Graphti and the rest of your phone, and a guidebook of commands sits on the desk.
