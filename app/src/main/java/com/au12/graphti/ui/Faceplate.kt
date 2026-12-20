@@ -1,0 +1,300 @@
+package com.au12.graphti.ui
+
+import android.graphics.Bitmap
+import android.graphics.Paint
+import android.graphics.Typeface
+import android.view.HapticFeedbackConstants
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.input.pointer.PointerId
+import androidx.compose.ui.input.pointer.changedToDown
+import androidx.compose.ui.input.pointer.changedToUp
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import com.au12.graphti.core.CalcKey
+import com.au12.graphti.core.LcdSource
+import com.au12.graphti.core.LcdStyle
+import com.au12.graphti.core.NativeCore
+import com.au12.graphti.theme.Theme
+import com.au12.graphti.theme.ThemeKey
+
+fun parseColor(hex: String): Color = Color(android.graphics.Color.parseColor(hex))
+
+/** Where a theme lands on the device: uniform scale plus an offset that centres it. */
+class Fit(val scale: Float, val dx: Float, val dy: Float) {
+    fun rect(x: Float, y: Float, w: Float, h: Float) = Rect(dx + x * scale, dy + y * scale, dx + (x + w) * scale, dy + (y + h) * scale)
+}
+
+fun fitTheme(theme: Theme, width: Float, height: Float): Fit {
+    val scale = minOf(width / theme.width, height / theme.height)
+    return Fit(scale, (width - theme.width * scale) / 2f, (height - theme.height * scale) / 2f)
+}
+
+/**
+ * The calculator: keys drawn from [theme], the live screen, and multi-touch input.
+ * Double-tapping the screen calls [onLcdDoubleTap].
+ */
+@Composable
+fun Faceplate(
+    theme: Theme,
+    lcd: LcdSource,
+    lcdStyle: LcdStyle,
+    haptics: Boolean,
+    onPress: (CalcKey) -> Unit,
+    onRelease: (CalcKey) -> Unit,
+    onLcdDoubleTap: () -> Unit,
+    modifier: Modifier = Modifier,
+    initiallyPressed: Set<String> = emptySet(),
+) {
+    val context = LocalContext.current
+    val view = LocalView.current
+    val pressed = remember { mutableStateMapOf<String, Boolean>().apply { for (k in initiallyPressed) put(k, true) } }
+    val press by rememberUpdatedState(onPress)
+    val letGo by rememberUpdatedState(onRelease)
+    val typeface = remember { runCatching { Typeface.createFromAsset(context.assets, "fonts/BarlowCondensed-SemiBold.ttf") }.getOrDefault(Typeface.DEFAULT_BOLD) }
+    val hapticsOn by rememberUpdatedState(haptics)
+    val doubleTap by rememberUpdatedState(onLcdDoubleTap)
+
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        val w = with(LocalDensity.current) { maxWidth.toPx() }
+        val h = with(LocalDensity.current) { maxHeight.toPx() }
+        val fit = remember(theme, w, h) { fitTheme(theme, w, h) }
+        val keys = remember(theme) { theme.keys.mapNotNull { k -> CalcKey.fromId(k.key)?.let { it to k } } }
+        val lcdRect = remember(theme, fit) { fit.rect(theme.lcd.x, theme.lcd.y, theme.lcd.w, theme.lcd.h) }
+
+        Canvas(
+            Modifier.fillMaxSize().pointerInput(theme, fit) {
+                val active = HashMap<PointerId, CalcKey>()
+                var lastLcdTap = 0L
+                try {
+                    awaitPointerEventScope {
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            for (change in event.changes) {
+                                val pos = change.position
+                                if (change.changedToDown()) {
+                                    if (lcdRect.contains(pos)) {
+                                        val now = change.uptimeMillis
+                                        if (now - lastLcdTap < 320) { lastLcdTap = 0; doubleTap() } else lastLcdTap = now
+                                    } else {
+                                        val hit = keys.firstOrNull { (_, k) -> fit.rect(k.x, k.y, k.w, k.h).contains(pos) }
+                                        if (hit != null) {
+                                            active[change.id] = hit.first
+                                            pressed[hit.second.key] = true
+                                            press(hit.first)
+                                            if (hapticsOn) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                                        }
+                                    }
+                                    change.consume()
+                                } else if (change.changedToUp()) {
+                                    active.remove(change.id)?.let { key ->
+                                        pressed.remove(key.id); letGo(key)
+                                        if (hapticsOn) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_RELEASE)
+                                    }
+                                    change.consume()
+                                } else if (change.pressed) {
+                                    // Sliding well off a key lets go of it; it never rolls onto a neighbour.
+                                    val key = active[change.id]
+                                    if (key != null) {
+                                        val k = keys.first { it.first == key }.second
+                                        val slop = 14f * fit.scale
+                                        val r = fit.rect(k.x, k.y, k.w, k.h)
+                                        if (pos.x < r.left - slop || pos.x > r.right + slop || pos.y < r.top - slop || pos.y > r.bottom + slop) {
+                                            active.remove(change.id); pressed.remove(key.id); letGo(key)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } finally {
+                    for (key in active.values) { pressed.remove(key.id); letGo(key) }
+                }
+            }
+        ) {
+            drawFaceplate(theme, fit, typeface, pressed)
+        }
+
+        LcdLayer(theme, fit, lcd, lcdStyle)
+    }
+}
+
+private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG)
+
+private fun DrawScope.drawFaceplate(theme: Theme, fit: Fit, typeface: Typeface, pressed: Map<String, Boolean>) {
+    val s = fit.scale
+    labelPaint.typeface = typeface
+
+    for (p in theme.plates) {
+        val st = theme.styles[p.style] ?: continue
+        val r = fit.rect(p.x, p.y, p.w, p.h)
+        val rad = CornerRadius(p.radius * s)
+        drawRoundRect(parseColor(st.edge), Offset(r.left, r.top + 2f * s), r.size, rad)
+        drawRoundRect(Brush.verticalGradient(listOf(parseColor(st.top), parseColor(st.bottom)), r.top, r.bottom), r.topLeft, r.size, rad)
+    }
+
+    for (k in theme.keys) {
+        val st = theme.styles[k.style] ?: continue
+        val full = fit.rect(k.x, k.y, k.w, k.h)
+        val down = pressed[k.key] == true
+        val above = k.legend == "above" && k.capHeight > 0f
+        val capTop = if (above) full.bottom - k.capHeight * s else full.top
+        val push = if (down) 1.5f * s else 0f
+        val cap = Rect(full.left, capTop + push, full.right, full.bottom - 2f * s + push)
+        val rad = CornerRadius(minOf((k.radius ?: st.radius) * s, cap.height / 2f))
+        val textColor = parseColor(st.text)
+
+        if (k.style == "arrow") {
+            if (down) drawRoundRect(Color.Black.copy(alpha = 0.22f), full.topLeft, full.size, CornerRadius(st.radius * s))
+            drawChevron(k.key, full, 5.5f * s, 2.4f * s, textColor)
+            continue
+        }
+
+        if (!down) drawRoundRect(parseColor(st.edge), Offset(cap.left, cap.top + 2f * s), cap.size, rad)
+        drawRoundRect(Brush.verticalGradient(listOf(parseColor(st.top), parseColor(st.bottom)), cap.top, cap.bottom), cap.topLeft, cap.size, rad)
+        if (down) drawRoundRect(Color.Black.copy(alpha = 0.14f), cap.topLeft, cap.size, rad)
+        else drawLine(Color.White.copy(alpha = if (st.light) 0.55f else 0.13f), Offset(cap.left + rad.x, cap.top + 0.6f * s), Offset(cap.right - rad.x, cap.top + 0.6f * s), 1.1f * s)
+
+        drawIntoCanvas { canvas ->
+            val c = canvas.nativeCanvas
+            val legendSize = theme.legend.size * s
+            var labelTop = cap.top
+            if (k.legend != "none" && (k.second.isNotEmpty() || k.alpha.isNotEmpty())) {
+                val onLight = st.light && !above
+                val secondColor = parseColor(if (onLight) theme.legend.secondOnLight else theme.legend.second)
+                val alphaColor = parseColor(if (onLight) theme.legend.alphaOnLight else theme.legend.alpha)
+                labelPaint.textSize = legendSize
+                val pad = (if (above) 4f else 6f) * s
+                val left = full.left + pad
+                val right = full.right - pad
+                val base = if (above) capTop - 3.5f * s else cap.top + 4.5f * s + legendSize * 0.78f
+                val secondW = labelPaint.measureText(k.second)
+                val alphaW = labelPaint.measureText(k.alpha)
+                val stacked = !above && secondW + alphaW + 3f * s > right - left
+                labelPaint.textAlign = Paint.Align.LEFT
+                labelPaint.color = secondColor.toArgbInt()
+                c.drawText(k.second, left, base, labelPaint)
+                labelPaint.color = alphaColor.toArgbInt()
+                if (stacked) {
+                    c.drawText(k.alpha, left, base + legendSize * 1.05f, labelPaint)
+                    labelTop = base + legendSize * 1.05f
+                } else {
+                    labelPaint.textAlign = Paint.Align.RIGHT
+                    c.drawText(k.alpha, right, base, labelPaint)
+                    if (!above) labelTop = base
+                }
+            }
+            if (k.label.isNotEmpty()) {
+                labelPaint.textSize = (k.textSize ?: st.textSize) * s
+                labelPaint.textAlign = Paint.Align.CENTER
+                labelPaint.color = textColor.toArgbInt()
+                val fm = labelPaint.fontMetrics
+                val cy = (labelTop + cap.bottom) / 2f
+                c.drawText(k.label, cap.center.x, cy - (fm.ascent + fm.descent) / 2f, labelPaint)
+            }
+        }
+    }
+}
+
+private fun Color.toArgbInt(): Int = android.graphics.Color.argb((alpha * 255).toInt(), (red * 255).toInt(), (green * 255).toInt(), (blue * 255).toInt())
+
+private fun DrawScope.drawChevron(key: String, r: Rect, size: Float, stroke: Float, color: Color) {
+    val c = r.center
+    val path = Path()
+    when (key) {
+        "up" -> { path.moveTo(c.x - size, c.y + size / 2); path.lineTo(c.x, c.y - size / 2); path.lineTo(c.x + size, c.y + size / 2) }
+        "down" -> { path.moveTo(c.x - size, c.y - size / 2); path.lineTo(c.x, c.y + size / 2); path.lineTo(c.x + size, c.y - size / 2) }
+        "left" -> { path.moveTo(c.x + size / 2, c.y - size); path.lineTo(c.x - size / 2, c.y); path.lineTo(c.x + size / 2, c.y + size) }
+        else -> { path.moveTo(c.x - size / 2, c.y - size); path.lineTo(c.x + size / 2, c.y); path.lineTo(c.x - size / 2, c.y + size) }
+    }
+    drawPath(path, color, style = Stroke(stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
+}
+
+/** The live screen. Redraws only when the emulator reports a changed frame. */
+@Composable
+private fun LcdLayer(theme: Theme, fit: Fit, source: LcdSource, style: LcdStyle) {
+    val frame by source.frame.collectAsState()
+    val buf = remember { ByteArray(NativeCore.LCD_W * NativeCore.LCD_H) }
+    val argb = remember { IntArray(NativeCore.LCD_W * NativeCore.LCD_H) }
+    val bitmap = remember { Bitmap.createBitmap(NativeCore.LCD_W, NativeCore.LCD_H, Bitmap.Config.ARGB_8888) }
+    val image = remember(bitmap) { bitmap.asImageBitmap() }
+
+    Canvas(Modifier.fillMaxSize()) {
+        @Suppress("UNUSED_EXPRESSION") frame      // read so a new frame invalidates this layer
+        val s = fit.scale
+        val l = theme.lcd
+        val outer = fit.rect(l.x, l.y, l.w, l.h)
+        drawRoundRect(parseColor(l.bezel), outer.topLeft, outer.size, CornerRadius(l.bezelRadius * s))
+
+        val glass = fit.rect(l.x + l.inset / 2f, l.y + l.inset / 2f, l.w - l.inset, l.h - l.inset)
+        val glassRadius = CornerRadius((l.bezelRadius - l.inset / 2f).coerceAtLeast(0f) * s)
+        val backlit = style == LcdStyle.BACKLIT
+        val glassColor = if (backlit) Color(0xFF8FE3D5) else parseColor(l.glass)
+        val pixelColor = if (backlit) Color(0xFF0C2B2A) else parseColor(l.pixel)
+        if (backlit) drawRoundRect(Brush.radialGradient(listOf(Color(0xFFA9F0E4), Color(0xFF6FD0C1)), glass.center, glass.width * 0.75f), glass.topLeft, glass.size, glassRadius)
+        else drawRoundRect(glassColor, glass.topLeft, glass.size, glassRadius)
+
+        // Largest 3:2 pixel area that fits inside the glass, on a whole number of device pixels per LCD pixel when possible.
+        val availW = l.w - 2f * l.inset
+        val availH = l.h - 2f * l.inset
+        var px = minOf(availW * s / NativeCore.LCD_W, availH * s / NativeCore.LCD_H)
+        if (px >= 2f) px = kotlin.math.floor(px)
+        val areaW = px * NativeCore.LCD_W
+        val areaH = px * NativeCore.LCD_H
+        val left = outer.center.x - areaW / 2f
+        val top = outer.center.y - areaH / 2f
+
+        source.copyLcd(buf)
+        val rgb = pixelColor.toArgbInt() and 0x00FFFFFF
+        val crisp = style == LcdStyle.CRISP
+        for (i in buf.indices) {
+            val d = buf[i].toInt() and 0xFF
+            val a = if (crisp) (if (d >= 96) 255 else 0) else d
+            argb[i] = (a shl 24) or rgb
+        }
+        bitmap.setPixels(argb, 0, NativeCore.LCD_W, 0, 0, NativeCore.LCD_W, NativeCore.LCD_H)
+
+        val dstSize = IntSize(areaW.toInt(), areaH.toInt())
+        if (!crisp) {
+            // soft shadow of each dot on the backing, as on a reflective panel
+            drawImage(image, dstOffset = IntOffset((left + px * 0.28f).toInt(), (top + px * 0.34f).toInt()), dstSize = dstSize, alpha = 0.2f, filterQuality = FilterQuality.None)
+        }
+        drawImage(image, dstOffset = IntOffset(left.toInt(), top.toInt()), dstSize = dstSize, filterQuality = FilterQuality.None)
+        if (!crisp && px >= 3f) {
+            val gap = (px * 0.14f).coerceAtLeast(1f)
+            val gridColor = glassColor.copy(alpha = 0.55f)
+            val x0 = left.toInt().toFloat(); val y0 = top.toInt().toFloat()
+            for (cx in 1 until NativeCore.LCD_W) { val x = x0 + cx * px; drawLine(gridColor, Offset(x, y0), Offset(x, y0 + areaH), gap) }
+            for (cy in 1 until NativeCore.LCD_H) { val y = y0 + cy * px; drawLine(gridColor, Offset(x0, y), Offset(x0 + areaW, y), gap) }
+        }
+        // the recess: a soft shade along the top edge of the glass
+        drawRoundRect(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.2f), Color.Transparent), glass.top, glass.top + 9f * s), glass.topLeft, Size(glass.width, 9f * s), glassRadius)
+    }
+}

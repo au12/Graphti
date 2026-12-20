@@ -1,0 +1,85 @@
+name: Build
+
+# Runs for a release (a push to main that changes VERSION or CHANGELOG.md) and by hand.
+# An ordinary push never starts it. A release is a version with no tag yet: this workflow
+# tests, builds the APK, then creates the tag and the GitHub release.
+on:
+  push:
+    branches: [main]
+    paths: [VERSION, CHANGELOG.md]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      release: ${{ steps.v.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: |
+          version="$(tr -d '[:space:]' < VERSION)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          release=false
+          if [ "$GITHUB_REF" = "refs/heads/main" ] && [ -z "$(git ls-remote --tags origin "refs/tags/v$version")" ]; then
+            release=true
+            if ! grep -q "^## v$version " CHANGELOG.md; then
+              echo "::error::CHANGELOG.md has no '## v$version' section."
+              exit 1
+            fi
+          fi
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+          echo "version $version, release $release"
+
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Core tests
+        run: |
+          cmake -S core -B "$RUNNER_TEMP/core" -DCMAKE_BUILD_TYPE=Release
+          cmake --build "$RUNNER_TEMP/core" -j 4
+          "$RUNNER_TEMP/core/core_tests" "$RUNNER_TEMP"
+      - name: Generated files are current
+        run: |
+          python3 core/demo-rom/make_demo_rom.py > "$RUNNER_TEMP/demo_rom.h"
+          diff -q "$RUNNER_TEMP/demo_rom.h" core/src/demo_rom.h
+          python3 tools/make_themes.py
+          git diff --exit-code -- app/src/main/assets/themes
+
+  android:
+    needs: [version, check]
+    uses: ./.github/workflows/android.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+    secrets: inherit
+
+  release:
+    needs: [version, android]
+    if: needs.version.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Graphti-android
+          path: out
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          test -f "out/Graphti-$VERSION.apk" || { echo "::error::The APK is missing."; exit 1; }
+          awk -v v="## v$VERSION " 'index($0, v) == 1 { on = 1; next } on && /^## v/ { exit } on' CHANGELOG.md > notes.md
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --notes-file notes.md out/*.apk
+          gh release view "v$VERSION" --json assets --jq '.assets[].name'

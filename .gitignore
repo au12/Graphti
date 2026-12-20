@@ -1,0 +1,14 @@
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+.cxx/
+.kotlin/
+captures/
+*.keystore
+*.jks
+# Calculator ROMs and saved states are never committed.
+*.rom
+*.sav
+*.8xu

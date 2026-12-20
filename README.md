@@ -1,0 +1,80 @@
+<p align="center"><img src="icon.png" width="96" alt="Graphti icon"></p>
+<h1 align="center">Graphti</h1>
+
+<p align="center">Your graphing calculator on your Android phone: the calculator's own software, with a faceplate built for a touchscreen.</p>
+
+<p align="center"><img src="docs/screenshots/mobile-classic-five.png" width="300" alt="Graphti showing a graph above its keypad"></p>
+
+Graphti is an emulator. It runs the real operating system from a TI-83 Plus or TI-84 Plus family calculator
+that you own, so every menu, program and answer behaves the way it does on the calculator. Around that it
+draws a faceplate made for thumbs, and it is growing the things a phone can do that a calculator can't.
+
+## What it does
+
+- **Runs the real calculator.** Load a ROM made from your own calculator and it boots, pixel for pixel.
+- **Faceplates as themes.** Three layouts are built in. Every key shows its main, `2nd` and `alpha` function.
+- **A screen that looks like a screen.** Crisp, reflective (dot grid and soft shadow) or backlit.
+- **Made for touch.** Multi-touch keys, haptic clicks, and quick taps are never missed.
+- **Picks up where you left off.** The whole calculator is saved when you leave and restored when you return.
+- **A key-test demo.** No ROM yet? A small built-in test program shows that the keys and screen work.
+
+More in [docs/features.md](docs/features.md).
+
+## Why
+
+The calculator apps on Android either rewrite the calculator, and are only ever close, or emulate it
+faithfully and leave you poking at tiny keys. Graphti keeps the real software and puts the effort into the
+part you touch.
+
+## Screenshots
+
+| Classic five | Menu row | Big pad |
+|---|---|---|
+| <img src="docs/screenshots/mobile-classic-five.png" width="230" alt="Classic five faceplate"> | <img src="docs/screenshots/mobile-menu-row.png" width="230" alt="Menu row faceplate"> | <img src="docs/screenshots/mobile-big-pad.png" width="230" alt="Big pad faceplate"> |
+
+The screens in these pictures are a made-up graph drawn by the test suite, not calculator software.
+
+## Install
+
+Download the newest `Graphti-x.y.z.apk` from [Releases](https://github.com/au12/graphti/releases) and open
+it on your phone. Android 8.0 or newer.
+
+## You need a ROM
+
+Graphti does not include calculator software and never downloads it. You make a ROM file from a
+calculator you own and import it once. [docs/rom.md](docs/rom.md) explains how.
+
+## Using it
+
+- Double-tap the screen to open the menu: faceplate, screen style, haptics, ROM, reset and the debug log.
+- Hold `2nd` or `alpha` with one finger and press another key with a second, or press them in turn.
+
+## Limits
+
+- Monochrome models only: TI-83 Plus, TI-83 Plus Silver Edition, TI-84 Plus, TI-84 Plus Silver Edition.
+- Portrait only for now.
+- Built and tested by automated tests and on the build machine. See
+  [docs/troubleshooting.md](docs/troubleshooting.md) if something is off on your device, and send the debug log.
+
+## More
+
+- [Features](docs/features.md)
+- [Getting a ROM](docs/rom.md)
+- [Themes](docs/themes.md)
+- [Troubleshooting](docs/troubleshooting.md)
+- [Development](docs/development.md)
+- [Roadmap](ROADMAP.md) and [changelog](CHANGELOG.md)
+
+## Credits
+
+- The emulator core is [Wabbitemu](https://github.com/sputt/wabbitemu) by Spencer Putt, Chris Shappell and
+  James Montelongo (MIT). Graphti's changes to it are listed in
+  [core/third_party/wabbitemu/README.graphti.md](core/third_party/wabbitemu/README.graphti.md).
+- Key labels are set in [Barlow Condensed](https://github.com/jpt/barlow) by Jeremy Tribby (SIL Open Font License).
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
+
+Graphti is not affiliated with or endorsed by Texas Instruments. TI-83 Plus and TI-84 Plus are trademarks
+of Texas Instruments.
