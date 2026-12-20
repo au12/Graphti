@@ -124,6 +124,38 @@ class EmulatorTest {
         emulator.release(CalcKey.N7)
     }
 
+    @Test fun typedKeysArePressedInOrder() {
+        log.enabled = true
+        assertEquals(0, open(rom.path, powerOn = true))
+        emulator.resume()
+        waitFor("the demo screen") { lit(screen()) > 500 }
+        val keys = com.au12.graphti.core.KeyScript.parse("sin(A)+2").keys
+        assertEquals(listOf(CalcKey.SIN, CalcKey.ALPHA, CalcKey.MATH, CalcKey.RPAREN, CalcKey.ADD, CalcKey.N2), keys)
+        emulator.type(keys)
+        waitFor("typing to start") { emulator.typing.value }
+        waitFor("typing to finish", 20) { !emulator.typing.value }
+        val downs = log.dump().lines().mapNotNull { Regex("key down (\\S+)").find(it)?.groupValues?.get(1) }
+        assertEquals(keys.map { it.id }, downs)
+        val ups = log.dump().lines().count { "key up " in it }
+        assertEquals("every typed key is let go", keys.size, ups)
+    }
+
+    @Test fun enterPrintsTheScreen() {
+        assertEquals(0, open(rom.path, powerOn = true))
+        emulator.resume()
+        waitFor("the demo screen") { lit(screen()) > 500 }
+        val prints = java.util.concurrent.CopyOnWriteArrayList<ByteArray>()
+        emulator.onPrint = { prints += it }
+        emulator.press(CalcKey.ENTER); emulator.release(CalcKey.ENTER)
+        // The demo program never waits for a key, so the print comes at the time limit.
+        waitFor("a printout", 10) { prints.isNotEmpty() }
+        assertEquals(NativeCore.LCD_W * NativeCore.LCD_H, prints.first().size)
+        assertTrue("the printout has the screen on it", prints.first().count { it.toInt() != 0 } > 500)
+        emulator.press(CalcKey.N1); emulator.release(CalcKey.N1)
+        Thread.sleep(500)
+        assertEquals("only enter prints", 1, prints.size)
+    }
+
     @Test fun savedStateComesBack() {
         assertEquals(0, open(rom.path, powerOn = true))
         emulator.resume()

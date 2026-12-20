@@ -1,18 +1,28 @@
 package com.au12.graphti
 
 import android.content.Intent
+import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.view.KeyEvent
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
@@ -30,23 +40,49 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.core.content.FileProvider
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.au12.graphti.core.CalcKey
+import com.au12.graphti.core.KeyScript
+import com.au12.graphti.desk.AddNoteDialog
+import com.au12.graphti.desk.Confirm
+import com.au12.graphti.desk.Desk
+import com.au12.graphti.desk.NoteDialog
+import com.au12.graphti.desk.RewindSheet
+import com.au12.graphti.desk.SavedCalc
+import com.au12.graphti.desk.ScreenShot
+import com.au12.graphti.desk.TapeEntry
+import com.au12.graphti.desk.TapeEntryDialog
+import com.au12.graphti.desk.TypeDialog
 import com.au12.graphti.ui.Faceplate
 import com.au12.graphti.ui.MenuSheet
 import com.au12.graphti.ui.Welcome
 import com.au12.graphti.ui.parseColor
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
 class MainActivity : ComponentActivity() {
     private val app get() = application as GraphtiApp
+    /** Hardware keys go to the calculator only while it is showing and nothing else has the keyboard. */
+    @Volatile var keyboardToCalculator = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        setContent { GraphtiScreen(app, ::shareDebugLog) }
+        setContent { GraphtiScreen(app, this) }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                while (true) { delay(REWIND_EVERY_MS); app.takeRewindPoint() }
+            }
+        }
     }
 
     override fun onResume() { super.onResume(); app.emulator.resume() }
@@ -57,22 +93,69 @@ class MainActivity : ComponentActivity() {
         app.emulator.pause()
     }
 
-    private fun shareDebugLog() {
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (!keyboardToCalculator || app.emulator.machine.value == null) return super.dispatchKeyEvent(event)
+        val held = when (event.keyCode) {
+            KeyEvent.KEYCODE_DPAD_UP -> CalcKey.UP
+            KeyEvent.KEYCODE_DPAD_DOWN -> CalcKey.DOWN
+            KeyEvent.KEYCODE_DPAD_LEFT -> CalcKey.LEFT
+            KeyEvent.KEYCODE_DPAD_RIGHT -> CalcKey.RIGHT
+            KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> CalcKey.ENTER
+            KeyEvent.KEYCODE_DEL, KeyEvent.KEYCODE_FORWARD_DEL -> CalcKey.DEL
+            KeyEvent.KEYCODE_ESCAPE -> CalcKey.CLEAR
+            else -> null
+        }
+        if (held != null) {
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) app.emulator.press(held)
+            else if (event.action == KeyEvent.ACTION_UP) app.emulator.release(held)
+            return true
+        }
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+            val ch = event.unicodeChar.takeIf { it != 0 }?.toChar()
+            if (ch != null) {
+                val keys = KeyScript.parse(ch.toString())
+                if (keys.keys.isNotEmpty() && keys.unsupported.isEmpty()) { app.emulator.type(keys.keys); return true }
+            }
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    fun shareDebugLog() {
         val m = app.emulator.machine.value
         val text = buildString {
             appendLine("Graphti ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
             appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
             appendLine("Calculator: ${m?.model ?: "none"}, OS ${m?.osVersion ?: "-"}, demo=${m?.demo ?: false}")
             appendLine("Theme: ${app.settings.themeId}, screen: ${app.settings.lcdStyle}, haptics: ${app.settings.haptics}")
+            appendLine("Desk: ${app.tape.all().size} printouts, ${app.notes.list().size} notes, ${app.rewind.list().size} rewind points")
             appendLine("----")
             append(app.log.dump())
         }
-        val dir = File(cacheDir, "shared").apply { mkdirs() }
-        val file = File(dir, "graphti-debug.txt").apply { writeText(text) }
-        val uri = FileProvider.getUriForFile(this, "$packageName.files", file)
-        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        startActivity(Intent.createChooser(send, "Send debug log"))
+        share(writeShared("graphti-debug.txt") { it.writeText(text) }, "text/plain", "Send debug log")
     }
+
+    fun sharePrintout(shot: ScreenShot) {
+        val scale = 6
+        val bmp = Bitmap.createBitmap(ScreenShot.W * scale + 48, ScreenShot.H * scale + 48, Bitmap.Config.ARGB_8888)
+        bmp.eraseColor(0xFFF6F3EA.toInt())
+        val ink = 0xFF2A2F6B.toInt(); val dot = scale - 1
+        for (y in 0 until ScreenShot.H) for (x in 0 until ScreenShot.W) if (shot.pixel(x, y))
+            for (dy in 0 until dot) for (dx in 0 until dot) bmp.setPixel(24 + x * scale + dx, 24 + y * scale + dy, ink)
+        share(writeShared("graphti-printout.png") { f -> f.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) } }, "image/png", "Share printout")
+    }
+
+    private fun writeShared(name: String, write: (File) -> Unit): Uri {
+        val dir = File(cacheDir, "shared").apply { mkdirs() }
+        val file = File(dir, name).also(write)
+        return FileProvider.getUriForFile(this, "$packageName.files", file)
+    }
+
+    private fun share(uri: Uri, type: String, title: String) {
+        val send = Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        startActivity(Intent.createChooser(send, title))
+    }
+
+    private companion object { const val REWIND_EVERY_MS = 20_000L }
 }
 
 private val GraphtiColors = darkColorScheme(
@@ -82,22 +165,38 @@ private val GraphtiColors = darkColorScheme(
     surface = Color(0xFF1C1F24), onSurface = Color(0xFFEEF0F3),
     surfaceVariant = Color(0xFF2A2E36), onSurfaceVariant = Color(0xFFC9CED6),
     surfaceContainerLow = Color(0xFF1C1F24), surfaceContainer = Color(0xFF22262C), surfaceContainerHigh = Color(0xFF2A2E36),
+    surfaceContainerHighest = Color(0xFF30343C),
     outline = Color(0xFF6B7280),
 )
 
+/** How far the calculator slides down when the desk opens, as a share of the screen height. */
+private const val DESK_SHARE = 0.62f
+
 @Composable
-private fun GraphtiScreen(app: GraphtiApp, shareDebugLog: () -> Unit) {
+private fun GraphtiScreen(app: GraphtiApp, activity: MainActivity) {
     val machine by app.emulator.machine.collectAsState()
+    val typing by app.emulator.typing.collectAsState()
+    val deskVersion by app.deskVersion.collectAsState()
     val settings = app.settings
     val theme = remember(settings.themeId) { app.themes.byId(settings.themeId) }
+    var deskOpen by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
+    var dialog by remember { mutableStateOf<DeskDialog?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    activity.keyboardToCalculator = !deskOpen && !menuOpen && dialog == null
+
+    val tape = remember(deskVersion) { app.tape.all() }
+    val notes = remember(deskVersion) { app.notes.list() }
+    val rewinds = remember(deskVersion) { app.rewind.list() }
+
+    fun say(text: String) { scope.launch { snackbar.showSnackbar(text) } }
 
     fun importRom(uri: Uri) {
         scope.launch {
             val problem = withContext(Dispatchers.IO) { app.store.copyIn(uri) }
             if (problem != null) { snackbar.showSnackbar(problem); return@launch }
+            app.takeRewindPoint(force = true)
             app.emulator.open(app.store.importTemp.path, demo = false, powerOn = true) { rc ->
                 if (rc == 0) {
                     app.store.importTemp.copyTo(app.store.rom, overwrite = true)
@@ -105,7 +204,7 @@ private fun GraphtiScreen(app: GraphtiApp, shareDebugLog: () -> Unit) {
                     settings.setDemo(false)
                 } else {
                     app.boot()
-                    scope.launch { snackbar.showSnackbar("That file isn't a ROM Graphti can run. It needs a TI-83 Plus or TI-84 Plus family ROM.") }
+                    say("That file isn't a ROM Graphti can run. It needs a TI-83 Plus or TI-84 Plus family ROM.")
                 }
                 app.store.importTemp.delete()
             }
@@ -114,28 +213,101 @@ private fun GraphtiScreen(app: GraphtiApp, shareDebugLog: () -> Unit) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) importRom(uri) }
     val pickRom = { picker.launch(arrayOf("*/*")) }
 
+    BackHandler(enabled = deskOpen) { deskOpen = false }
+
     MaterialTheme(colorScheme = GraphtiColors) {
-        Box(
-            Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(parseColor(theme.body.top), parseColor(theme.body.bottom))))
-        ) {
-            Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-                if (machine == null) {
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(parseColor(theme.body.top), parseColor(theme.body.bottom))))) {
+            if (machine == null) {
+                Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
                     Welcome(onImport = pickRom, onDemo = { settings.setDemo(true); app.resetCalculator() })
-                } else {
-                    Faceplate(theme, app.emulator, settings.lcdStyle, settings.haptics, onPress = app.emulator::press, onRelease = app.emulator::release, onLcdDoubleTap = { menuOpen = true })
                 }
-                SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
+            } else {
+                BoxWithConstraints(Modifier.fillMaxSize()) {
+                    val slide by animateFloatAsState(if (deskOpen) 1f else 0f, tween(320), label = "desk")
+                    val travel = constraints.maxHeight * DESK_SHARE
+                    if (slide > 0f) {
+                        Box(Modifier.fillMaxWidth().fillMaxHeight(DESK_SHARE).windowInsetsPadding(WindowInsets.safeDrawing)) {
+                            Desk(
+                                tape = tape, notes = notes, rewindCount = rewinds.size, typing = typing,
+                                onTapeEntry = { dialog = DeskDialog.Printout(it) },
+                                onClearTape = { dialog = DeskDialog.ClearTape },
+                                onNote = { dialog = DeskDialog.Note(it) },
+                                onAddNote = { dialog = DeskDialog.AddNote },
+                                onType = { dialog = DeskDialog.Type },
+                                onRewind = { dialog = DeskDialog.Rewind },
+                                onSettings = { menuOpen = true },
+                            )
+                        }
+                    }
+                    Box(
+                        Modifier.fillMaxSize().graphicsLayer { translationY = travel * slide }
+                            .background(Brush.verticalGradient(listOf(parseColor(theme.body.top), parseColor(theme.body.bottom))))
+                            .windowInsetsPadding(WindowInsets.safeDrawing)
+                    ) {
+                        Faceplate(
+                            theme, app.emulator, settings.lcdStyle, settings.haptics,
+                            onPress = app.emulator::press, onRelease = app.emulator::release,
+                            onLcdDoubleTap = { deskOpen = !deskOpen },
+                        )
+                        if (deskOpen) {
+                            // While the desk is open the calculator only listens for a tap to come back.
+                            Box(
+                                Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null) { deskOpen = false }
+                                    .semantics { contentDescription = "Back to the calculator" }
+                            )
+                        }
+                    }
+                }
             }
-            if (menuOpen) {
-                MenuSheet(
-                    themes = app.themes.themes, settings = settings, machine = machine,
-                    onDismiss = { menuOpen = false },
-                    onImport = { menuOpen = false; pickRom() },
-                    onReset = { menuOpen = false; app.resetCalculator() },
-                    onDebugLogChange = { settings.setDebugLogOn(it); app.log.enabled = it },
-                    onShareLog = shareDebugLog,
-                )
-            }
+            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing))
+        }
+
+        when (val d = dialog) {
+            is DeskDialog.Printout -> TapeEntryDialog(d.entry,
+                onShare = { activity.sharePrintout(d.entry.shot) },
+                onDelete = { app.tape.remove(d.entry.time); app.deskVersion.value++; dialog = null },
+                onDismiss = { dialog = null })
+            DeskDialog.ClearTape -> Confirm("Tear off the tape?", "Every printout on the tape is thrown away. The calculator is not changed.", "Tear off",
+                { app.tape.clear(); app.deskVersion.value++; dialog = null }) { dialog = null }
+            is DeskDialog.Note -> NoteDialog(d.note,
+                onRestore = { dialog = null; deskOpen = false; app.restore(d.note) { ok -> if (!ok) say("That note couldn't be loaded.") } },
+                onRename = { app.notes.rename(d.note.id, it); app.deskVersion.value++ },
+                onDelete = { app.notes.delete(d.note.id); app.deskVersion.value++; dialog = null },
+                onDismiss = { dialog = null })
+            DeskDialog.AddNote -> AddNoteDialog(onSave = { name, color ->
+                dialog = null
+                app.saveNote(name, color) { ok -> if (!ok) say("The note couldn't be saved.") }
+            }, onDismiss = { dialog = null })
+            DeskDialog.Type -> TypeDialog(onType = { text, enter ->
+                dialog = null; deskOpen = false
+                val keys = KeyScript.parse(text).keys + if (enter) listOf(CalcKey.ENTER) else emptyList()
+                app.emulator.type(keys)
+            }, onDismiss = { dialog = null })
+            DeskDialog.Rewind -> RewindSheet(rewinds, onPick = { p ->
+                dialog = null; deskOpen = false
+                app.restore(p) { ok -> if (!ok) say("That rewind point couldn't be loaded.") }
+            }, onDismiss = { dialog = null })
+            null -> {}
+        }
+
+        if (menuOpen) {
+            MenuSheet(
+                themes = app.themes.themes, settings = settings, machine = machine,
+                onDismiss = { menuOpen = false },
+                onImport = { menuOpen = false; pickRom() },
+                onReset = { menuOpen = false; deskOpen = false; app.resetCalculator() },
+                onDebugLogChange = { settings.setDebugLogOn(it); app.log.enabled = it },
+                onShareLog = activity::shareDebugLog,
+            )
         }
     }
+}
+
+private sealed interface DeskDialog {
+    data class Printout(val entry: TapeEntry) : DeskDialog
+    data object ClearTape : DeskDialog
+    data class Note(val note: SavedCalc) : DeskDialog
+    data object AddNote : DeskDialog
+    data object Type : DeskDialog
+    data object Rewind : DeskDialog
 }

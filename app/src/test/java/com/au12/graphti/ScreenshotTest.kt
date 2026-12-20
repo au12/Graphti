@@ -15,6 +15,17 @@ import com.au12.graphti.ui.parseColor
 import com.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Test
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.dp
+import com.au12.graphti.desk.Desk
+import com.au12.graphti.desk.SavedCalc
+import com.au12.graphti.desk.ScreenShot
+import com.au12.graphti.desk.TapeEntry
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -66,6 +77,52 @@ class ScreenshotTest {
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(parseColor(theme.body.top), parseColor(theme.body.bottom))))) {
                     Faceplate(theme, DemoScreen(), LcdStyle.REFLECTIVE, haptics = false, onPress = {}, onRelease = {}, onLcdDoubleTap = {},
                         initiallyPressed = if (id == "classic-five") setOf("sin") else emptySet())
+                }
+            }
+        }
+    }
+
+    /** A made-up 5 x 7 font for test printouts, so no calculator software appears in pictures. */
+    private val glyphs = mapOf(
+        '0' to ".###.#...##..###.#.###..##...#.###.", '1' to "..#...##....#....#....#....#...###.",
+        '2' to ".###.#...#....#...#...#...#...#####", '3' to "#####...#...#.....#.....##...#.###.",
+        '4' to "...#...##..#.#.#..#.#####...#....#.", '5' to "######....####.....#....##...#.###.",
+        '6' to "..##..#...#....####.#...##...#.###.", '7' to "#####....#...#...#...#....#....#...",
+        '8' to ".###.#...##...#.###.#...##...#.###.", '9' to ".###.#...##...#.####....#...#..##..",
+        '+' to ".......#....#..#####..#....#.......", '-' to "...............#####...............",
+        '*' to ".......#..#.#.#.###.#.#.#..#.......", '/' to "......#...#...#...#...#............",
+        '.' to "..........................##...##..", '(' to "...#...#...#....#....#.....#.....#.",
+        ')' to ".#.....#.....#....#....#...#...#...", '^' to "..#...#.#.#...#....................",
+        ' ' to ".".repeat(35),
+    )
+    private fun text(px: ByteArray, t: String, x0: Int, row: Int) {
+        var x = x0
+        for (c in t) { val g = glyphs[c] ?: glyphs[' ']!!; for (i in 0 until 35) if (g[i] == '#') px[(row * 8 + i / 5) * ScreenShot.W + x + i % 5] = 1; x += 6 }
+    }
+    private fun printout(lines: List<Pair<String, String>>): ScreenShot {
+        val px = ByteArray(ScreenShot.W * ScreenShot.H)
+        lines.forEachIndexed { i, (q, a) -> text(px, q, 0, i * 2); text(px, a, ScreenShot.W - 6 * a.length, i * 2 + 1) }
+        return ScreenShot.fromPixels(px)
+    }
+
+    @Test fun desk() {
+        val assets = ApplicationProvider.getApplicationContext<android.app.Application>().assets
+        val theme = ThemeJson.decode(assets.open("themes/classic-five.json").bufferedReader().use { it.readText() })
+        val now = System.currentTimeMillis()
+        val tape = listOf("3^4" to "81", "48/.75" to "64", "15*1.0825" to "16.2375", "(4+9)*12/5" to "31.2", "7^2+24^2" to "625")
+            .mapIndexed { i, l -> TapeEntry(now - (5 - i) * 60_000L, printout(listOf(l))) }
+        val notes = listOf(
+            SavedCalc("a", "Stats HW", now - 3_600_000L, 0, null, File("a")),
+            SavedCalc("b", "Physics lab", now - 7_200_000L, 1, null, File("b")),
+        )
+        captureRoboImage(File(out, "mobile-desk.png").path) {
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().background(com.au12.graphti.desk.DeskBackground)) {
+                val travel = constraints.maxHeight * 0.62f
+                Box(Modifier.fillMaxWidth().fillMaxHeight(0.62f)) {
+                    Desk(tape, notes, rewindCount = 7, typing = false, onTapeEntry = {}, onClearTape = {}, onNote = {}, onAddNote = {}, onType = {}, onRewind = {}, onSettings = {})
+                }
+                Box(Modifier.fillMaxSize().graphicsLayer { translationY = travel }.background(Brush.verticalGradient(listOf(parseColor(theme.body.top), parseColor(theme.body.bottom))))) {
+                    Faceplate(theme, DemoScreen(), LcdStyle.REFLECTIVE, haptics = false, onPress = {}, onRelease = {}, onLcdDoubleTap = {})
                 }
             }
         }

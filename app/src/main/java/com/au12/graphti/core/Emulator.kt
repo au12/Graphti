@@ -33,10 +33,24 @@ class Emulator(private val log: DebugLog) : LcdSource {
     @Volatile private var quit = false
     private var thread: Thread? = null
 
+    /** True while typed text is being keyed in. */
+    val typing = MutableStateFlow(false)
+    /** Counts key presses, so the app can tell whether anything happened since a snapshot. */
+    @Volatile var keyPresses = 0L; private set
+    /** Called on the emulator thread with the screen (1 = dark) after each enter, once the calculator is done. */
+    @Volatile var onPrint: ((ByteArray) -> Unit)? = null
+
     // Emulator-thread state.
     private var clockMicros = 0L
     private val downAt = HashMap<CalcKey, Long>()
     private val releaseAt = HashMap<CalcKey, Long>()
+    private val script = ArrayDeque<CalcKey>()
+    private var scriptKey: CalcKey? = null
+    private var scriptNext = 0L        // when the next scripted step may happen
+    private var scriptUpAt = 0L
+    private var scriptWaitSince = 0L
+    private var printAfter = -1L       // clock time after which to print, or -1
+    private var printDeadline = 0L
 
     fun start() {
         if (thread != null) return
@@ -51,10 +65,32 @@ class Emulator(private val log: DebugLog) : LcdSource {
     fun resume() { paused = false }
     fun pause() { paused = true }
 
-    fun press(key: CalcKey) = post {
+    fun press(key: CalcKey) = post { down(key) }
+
+    private fun down(key: CalcKey) {
         releaseAt.remove(key)
         if (downAt.put(key, clockMicros) == null) NativeCore.key(key.group, key.bit, true)
+        keyPresses++
         log.detail("key down ${key.id}")
+    }
+
+    /** Press [keys] one after another, each held briefly, waiting for the calculator between keys. */
+    fun type(keys: List<CalcKey>) = post {
+        if (keys.isEmpty()) return@post
+        script.addAll(keys.take(MAX_SCRIPT))
+        if (scriptKey == null && scriptNext < clockMicros) scriptNext = clockMicros
+        typing.value = true
+        log.note("typing ${keys.size} keys")
+    }
+
+    /** Stop typing and let go of every key. */
+    fun cancelTyping() = post { script.clear(); scriptKey?.let { up(it) }; scriptKey = null; typing.value = false }
+
+    /** Copy the screen as plain pixels (1 = dark), on the emulator thread. */
+    fun captureMono(done: (ByteArray?) -> Unit) = post {
+        if (!NativeCore.isOpen()) { done(null); return@post }
+        val px = ByteArray(NativeCore.LCD_W * NativeCore.LCD_H)
+        NativeCore.lcdMono(px); done(px)
     }
 
     fun release(key: CalcKey) = post {
@@ -68,6 +104,33 @@ class Emulator(private val log: DebugLog) : LcdSource {
         downAt.remove(key); releaseAt.remove(key)
         NativeCore.key(key.group, key.bit, false)
         log.detail("key up ${key.id}")
+        if (key == CalcKey.ENTER && onPrint != null) { printAfter = clockMicros + PRINT_MIN_MICROS; printDeadline = clockMicros + PRINT_MAX_MICROS }
+    }
+
+    /** Advance typed keys and the enter printout. Called on the emulator thread after each slice. */
+    private fun tick() {
+        val k = scriptKey
+        if (k != null) {
+            if (clockMicros >= scriptUpAt) {
+                up(k); scriptKey = null
+                scriptWaitSince = clockMicros
+                scriptNext = clockMicros + GAP_MICROS
+            }
+        } else if (script.isNotEmpty() && clockMicros >= scriptNext) {
+            // Wait for the calculator to be idle (it halts while waiting for a key), but not forever:
+            // something busy like a running program still gets its keys.
+            if (NativeCore.isIdle() || clockMicros - scriptWaitSince > IDLE_WAIT_MICROS) {
+                val next = script.removeFirst()
+                down(next); scriptKey = next; scriptUpAt = clockMicros + MIN_HOLD_MICROS
+            }
+        } else if (script.isEmpty() && typing.value) {
+            typing.value = false
+        }
+        if (printAfter >= 0 && clockMicros >= printAfter && scriptKey == null && (NativeCore.isIdle() || clockMicros >= printDeadline)) {
+            printAfter = -1
+            val px = ByteArray(NativeCore.LCD_W * NativeCore.LCD_H)
+            if (NativeCore.lcdMono(px)) try { onPrint?.invoke(px) } catch (t: Throwable) { log.note("print failed: $t") }
+        }
     }
 
     /**
@@ -75,7 +138,7 @@ class Emulator(private val log: DebugLog) : LcdSource {
      * [done] gets 0 on success, on the emulator thread.
      */
     fun open(path: String, demo: Boolean, powerOn: Boolean, done: (Int) -> Unit = {}) = post {
-        downAt.clear(); releaseAt.clear()
+        downAt.clear(); releaseAt.clear(); script.clear(); scriptKey = null; printAfter = -1; typing.value = false
         val rc = NativeCore.open(path)
         if (rc == 0) {
             if (powerOn) NativeCore.turnOn()
@@ -117,6 +180,7 @@ class Emulator(private val log: DebugLog) : LcdSource {
                 NativeCore.runMicros(micros)
                 clockMicros += micros
                 if (releaseAt.isNotEmpty()) for (k in releaseAt.filterValues { it <= clockMicros }.keys.toList()) up(k)
+                tick()
                 sinceFrame += micros
                 if (sinceFrame >= FRAME_MICROS) { sinceFrame = 0; publishLcd(force = false) }
             }
@@ -139,5 +203,10 @@ class Emulator(private val log: DebugLog) : LcdSource {
         const val MIN_HOLD_MICROS = 60_000L
         const val MAX_STEP_MICROS = 50_000L
         const val FRAME_MICROS = 16_000L
+        const val GAP_MICROS = 30_000L
+        const val IDLE_WAIT_MICROS = 400_000L
+        const val PRINT_MIN_MICROS = 80_000L
+        const val PRINT_MAX_MICROS = 3_000_000L
+        const val MAX_SCRIPT = 2000
     }
 }

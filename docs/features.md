@@ -35,6 +35,67 @@ The calculator's own contrast setting works.
 - Sliding well off a key lets go of it. It never rolls onto the next key.
 - A haptic click on press and release. Turn it off in the menu.
 
+## The desk
+
+Double-tap the screen and the calculator slides down, leaving its screen in view, to show a desk. Tap the
+calculator or press back to return.
+
+### Paper tape
+
+Every time you press enter, Graphti waits for the calculator to finish and prints the screen onto the tape:
+the bottom few lines, where the entry and its answer are. Newest prints are at the bottom, where the printer
+is. Tap a printout to see the whole screen, share it as a picture or remove it. "Tear off" clears the tape.
+
+The tape keeps the last 300 printouts and is separate from the calculator: clearing the calculator's memory
+or resetting it does not touch the tape. A printout is a picture of the screen, so it works the same on
+every OS version. Copying an answer as text comes later.
+
+### Sticky notes
+
+"+ note" saves the whole calculator (memory, screen, whatever is running) under a name and colour. Tap a
+note to rename it, throw it away, or load it. Loading replaces the calculator as it is now; the current
+calculator is kept as a rewind point first.
+
+### Rewind
+
+While you use the calculator, Graphti keeps it every 20 seconds (only if a key was pressed since the last
+time), and always before loading a note, importing a ROM or resetting. The last 20 points are listed with a
+picture of the screen at that moment. Going back keeps the current calculator as a rewind point, so it can
+be undone.
+
+### Type it
+
+Type or paste an expression and Graphti presses the keys at the calculator's cursor, holding each one
+briefly and waiting for the calculator before the next. It knows what each key does under the OS:
+
+| You type | Keys pressed |
+|---|---|
+| digits, `+ * / ^ ( ) , .` | the matching keys (`×` and `÷` work too) |
+| `-` | minus between values, (−) otherwise |
+| `A`–`Z`, `θ` | alpha, then the key with that letter |
+| `x` | X,T,θ,n |
+| `sin(` `cos(` `tan(` `log(` `ln(` | the function key |
+| `sin⁻¹(` or `asin(` (and cos, tan) | 2nd, then the function key |
+| `√(` or `sqrt(`, `e^(`, `10^(` | 2nd with x², ln, log |
+| `π` or `pi`, `e`, `i`, `Ans` | 2nd with ^, ÷, ., (−) |
+| `²` `⁻¹` `→` or `->` | x², x⁻¹, sto→ |
+| `{ } [ ]` | 2nd with ( ) × − |
+| `= ≠ > ≥ < ≤` | the TEST menu |
+| a new line | enter |
+
+Spaces are skipped. Anything else is listed as something it can't type.
+
+### Settings
+
+The Settings button holds what the double-tap used to open: faceplate, screen style, haptics, ROM import,
+reset and the debug log.
+
+## Keyboards
+
+A hardware or Bluetooth keyboard types into the calculator while the calculator is showing. Printable
+characters are typed as in Type it. The arrows, Enter, Backspace (del) and Esc (clear) act as those keys and
+can be held down.
+
 ## Saved automatically
 
 When you leave Graphti the whole machine is saved, and it is restored when you come back: the screen,

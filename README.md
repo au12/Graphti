@@ -15,6 +15,8 @@ draws a faceplate made for thumbs, and it is growing the things a phone can do t
 - **Faceplates as themes.** Three layouts are built in. Every key shows its main, `2nd` and `alpha` function.
 - **A screen that looks like a screen.** Crisp, reflective (dot grid and soft shadow) or backlit.
 - **Made for touch.** Multi-touch keys, haptic clicks, and quick taps are never missed.
+- **A desk under the calculator.** Double-tap the screen: a paper tape of every answer, sticky notes that save the whole calculator, rewind, and a card to type or paste an expression.
+- **Keyboards work.** A hardware or Bluetooth keyboard types into the calculator.
 - **Picks up where you left off.** The whole calculator is saved when you leave and restored when you return.
 - **A key-test demo.** No ROM yet? A small built-in test program shows that the keys and screen work.
 
@@ -28,11 +30,11 @@ part you touch.
 
 ## Screenshots
 
-| Classic five | Menu row | Big pad |
-|---|---|---|
-| <img src="docs/screenshots/mobile-classic-five.png" width="230" alt="Classic five faceplate"> | <img src="docs/screenshots/mobile-menu-row.png" width="230" alt="Menu row faceplate"> | <img src="docs/screenshots/mobile-big-pad.png" width="230" alt="Big pad faceplate"> |
+| Classic five | The desk | Menu row | Big pad |
+|---|---|---|---|
+| <img src="docs/screenshots/mobile-classic-five.png" width="200" alt="Classic five faceplate"> | <img src="docs/screenshots/mobile-desk.png" width="200" alt="The desk with paper tape and sticky notes"> | <img src="docs/screenshots/mobile-menu-row.png" width="200" alt="Menu row faceplate"> | <img src="docs/screenshots/mobile-big-pad.png" width="200" alt="Big pad faceplate"> |
 
-The screens in these pictures are a made-up graph drawn by the test suite, not calculator software.
+The screens and printouts in these pictures are made up by the test suite, not calculator software.
 
 ## Install
 
@@ -46,7 +48,7 @@ calculator you own and import it once. [docs/rom.md](docs/rom.md) explains how.
 
 ## Using it
 
-- Double-tap the screen to open the menu: faceplate, screen style, haptics, ROM, reset and the debug log.
+- Double-tap the screen to open the desk. Settings (faceplate, screen style, haptics, ROM, reset, debug log) is on the desk.
 - Hold `2nd` or `alpha` with one finger and press another key with a second, or press them in turn.
 
 ## Limits
@@ -71,6 +73,7 @@ calculator you own and import it once. [docs/rom.md](docs/rom.md) explains how.
   James Montelongo (MIT). Graphti's changes to it are listed in
   [core/third_party/wabbitemu/README.graphti.md](core/third_party/wabbitemu/README.graphti.md).
 - Key labels are set in [Barlow Condensed](https://github.com/jpt/barlow) by Jeremy Tribby (SIL Open Font License).
+- Sticky notes are written in [Caveat](https://github.com/googlefonts/caveat) by Impallari Type (SIL Open Font License).
 
 ## Licence
 

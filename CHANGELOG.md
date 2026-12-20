@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.2.0 — 2026-12-20
+
+Double-tap the screen and the calculator slides down to show a desk: a paper tape of everything you've worked out, sticky notes that save the whole calculator, rewind, and a card for typing or pasting an expression.
+
+### Added
+- **The desk.** Double-tap the screen to open it; tap the calculator or press back to return. The screen stays in view underneath.
+- **Paper tape.** Every time you press enter, the screen prints onto the tape once the calculator has finished. It keeps the last 300 printouts, survives a memory clear, and each one can be shared as a picture.
+- **Sticky notes.** Save the whole calculator under a name and colour, and load it again later.
+- **Rewind.** Graphti keeps the calculator every 20 seconds while you use it, and before every load, import or reset. The last 20 points are one tap away.
+- **Type it.** Type or paste an expression and Graphti presses the keys, waiting for the calculator between keys. Letters go in with alpha, `√(` with 2nd, and so on.
+- **Hardware keyboards.** Digits, operators, letters and functions type as they do in Type it; arrows, enter, backspace (del) and Esc (clear) work as keys and can be held.
+
+### Changed
+- **Settings moved to the desk.** The menu that the double-tap used to open is now the Settings button on the desk.
+
 ## v0.1.0 — 2026-12-20
 
 The foundation: Graphti boots a calculator ROM, draws a touch faceplate around it and remembers where you left off.
