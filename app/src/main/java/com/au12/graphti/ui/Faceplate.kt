@@ -7,6 +7,12 @@ import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -191,6 +197,7 @@ fun Faceplate(
         }
 
         LcdLayer(theme, fit, lcd, lcdStyle, if (graphGestures) preview else null)
+        AccessibilityLayer(keys, lcdRect, fit, press, letGo, doubleTap)
     }
 }
 
@@ -366,5 +373,36 @@ private fun LcdLayer(theme: Theme, fit: Fit, source: LcdSource, style: LcdStyle,
         }
         // the recess: a soft shade along the top edge of the glass
         drawRoundRect(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.2f), Color.Transparent), glass.top, glass.top + 9f * s), glass.topLeft, Size(glass.width, 9f * s), glassRadius)
+    }
+}
+
+/**
+ * Invisible nodes over each key and the screen so TalkBack can find, name and press them.
+ * They have no pointer handling, so touches still go to the faceplate underneath.
+ */
+@androidx.compose.runtime.Composable
+private fun AccessibilityLayer(
+    keys: List<Pair<CalcKey, com.au12.graphti.theme.ThemeKey>>,
+    lcdRect: androidx.compose.ui.geometry.Rect,
+    fit: Fit,
+    press: (CalcKey) -> Unit,
+    letGo: (CalcKey) -> Unit,
+    openDesk: () -> Unit,
+) {
+    val density = LocalDensity.current
+    fun Modifier.over(r: androidx.compose.ui.geometry.Rect) = with(density) {
+        this@over.offset { IntOffset(r.left.toInt(), r.top.toInt()) }.size(r.width.toDp(), r.height.toDp())
+    }
+    androidx.compose.foundation.layout.Box(Modifier.over(lcdRect).semantics {
+        contentDescription = "Calculator screen"
+        onClick(label = "open the desk") { openDesk(); true }
+    })
+    for ((key, k) in keys) {
+        val r = fit.rect(k.x, k.y, k.w, k.h)
+        androidx.compose.foundation.layout.Box(Modifier.over(r).semantics {
+            contentDescription = com.au12.graphti.theme.KeySpeech.describe(k)
+            role = androidx.compose.ui.semantics.Role.Button
+            onClick { press(key); letGo(key); true }
+        })
     }
 }

@@ -129,6 +129,18 @@ class ScreenshotTest {
     @Test @Config(qualifiers = "w1280dp-h800dp-mdpi") fun tablet() = layoutShot("tablet-docked")
     @Test fun oneHanded() = layoutShot("mobile-one-handed", com.au12.graphti.theme.OneHanded.RIGHT)
 
+    @Test fun tips() {
+        val theme = classic()
+        captureRoboImage(File(out, "mobile-tips.png").path) {
+            androidx.compose.material3.MaterialTheme(colorScheme = GraphtiColors) {
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(parseColor(theme.body.top), parseColor(theme.body.bottom))))) {
+                    Faceplate(theme, DemoScreen(), LcdStyle.REFLECTIVE, haptics = false, onPress = {}, onRelease = {}, onLcdDoubleTap = {})
+                    com.au12.graphti.ui.TipsCard(Modifier.align(androidx.compose.ui.Alignment.BottomCenter), onDone = {})
+                }
+            }
+        }
+    }
+
     @Test fun editor() {
         val assets = ApplicationProvider.getApplicationContext<android.app.Application>().assets
         val theme = ThemeJson.decode(assets.open("themes/classic-five.json").bufferedReader().use { it.readText() })

@@ -199,6 +199,20 @@ memory, and whatever was running. "Reset the calculator" in the menu starts agai
 Without a ROM you can run a small test program that ships with Graphti. It is not a calculator. It draws
 one box for each key and fills the box in while the key is held.
 
+## Accessibility
+
+- **TalkBack** finds every key and reads its name in words, then its `2nd` and alpha functions ("sine.
+  second: inverse sine. alpha: E"). Double-tap with TalkBack to press it. The calculator's screen is a node
+  too; activating it opens the desk.
+- Names come from the legends on the faceplate, so a faceplate you relabel is read with your labels.
+- The calculator's own screen is pixels, so TalkBack can't read what it shows. The paper tape's printouts are
+  pictures for the same reason.
+
+## First-run tips
+
+The first time the calculator appears, a card explains double-tap for the desk, graph gestures and the
+sideways layout. Settings → "Show the tips again" brings it back.
+
 ## Debug log
 
 Switch on "Debug log" in the menu to record key presses and other detail, then "Send the debug log" to

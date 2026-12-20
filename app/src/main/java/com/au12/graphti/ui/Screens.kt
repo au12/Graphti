@@ -3,6 +3,7 @@ package com.au12.graphti.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -144,6 +145,7 @@ fun MenuSheet(
             ActionRow("Import a ROM file", onImport)
             if (machine != null) ActionRow("Reset the calculator") { confirmReset = true }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            ActionRow("Show the tips again") { settings.setTipsSeenTo(false) }
             SwitchRow("Debug log", settings.debugLog, onDebugLogChange)
             ActionRow("Send the debug log", onShareLog)
             Spacer(Modifier.height(8.dp))
@@ -189,5 +191,32 @@ private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Un
 private fun ActionRow(label: String, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().height(52.dp).clickable(onClick = onClick), verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+/** Shown once, the first time the calculator appears: the three things nobody would guess. */
+@Composable
+fun TipsCard(modifier: Modifier = Modifier, onDone: () -> Unit) {
+    androidx.compose.material3.Surface(
+        modifier.padding(16.dp).fillMaxWidth().widthIn(max = 520.dp),
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface, tonalElevation = 6.dp, shadowElevation = 8.dp,
+    ) {
+        Column(Modifier.padding(20.dp)) {
+            Text("Three things to know", style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(12.dp))
+            for ((head, body) in listOf(
+                "Double-tap the screen" to "for the desk: paper tape of your answers, saved notes, the guidebook, files and settings.",
+                "Drag or pinch a graph" to "to pan and zoom it. Lift your fingers and it redraws.",
+                "Turn your phone sideways" to "for a two-handed layout with the keys either side of the screen.",
+            )) {
+                Text(head, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
+                Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(10.dp))
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                androidx.compose.material3.Button(onClick = onDone) { Text("Got it") }
+            }
+        }
     }
 }

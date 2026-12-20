@@ -387,6 +387,10 @@ private fun GraphtiScreen(app: GraphtiApp, activity: MainActivity) {
                         )
                     })
             }
+            if (machine != null && !settings.tipsSeen && editing == null) {
+                com.au12.graphti.ui.TipsCard(Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing),
+                    onDone = { settings.setTipsSeenTo(true) })
+            }
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing))
         }
 

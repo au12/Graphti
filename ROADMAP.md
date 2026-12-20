@@ -4,12 +4,13 @@
 
 _Updated 2026-12-20._
 
-- **Released:** v0.6.0, landscape, tablet (docked desk) and one-handed layouts.
+- **Released:** v0.7.0, TalkBack and first-run tips. Everything buildable without Adam is done.
 - **In progress:** nothing half done.
-- **Next step:** polish toward v1.0.0, as 0.x releases: an accessibility pass (TalkBack labels for keys
-  from their legends, larger text in dialogs), a first-run tour of double-tap and the desk, and a docs
-  read-through. v1.0.0 itself waits for Adam to try a build on his phone with his ROM; the touch-the-screen
-  items wait for his debug log.
+- **Next step: waiting on Adam.** (1) He installs the latest APK, imports his TI-84 Plus ROM and reports
+  what's wrong; fix those as 0.x patches. (2) He sends a debug log after opening Settings on the home screen,
+  a graph, a menu and the table; use it to confirm the context values and build the touch-the-screen items.
+  (3) He adds the four `ANDROID_KEYSTORE_*`/`ANDROID_KEY_*` secrets so builds update in place. v1.0.0 follows
+  once he's happy on his phone. Scheduled check-ins stopped here.
 - **Layouts (v0.6.0):** `theme/Layouts.kt` derives the landscape layout from any portrait theme (cuts the
   keypad at the row gap that splits it most evenly; screen in the middle). `LayoutMode.of` picks portrait,
   landscape, or docked (window at least 600 dp tall with 360 dp beside the faceplate). If Adam wants a
@@ -38,6 +39,9 @@ _Updated 2026-12-20._
   fix first.
 
 ## Shipped
+
+### v0.7.0
+- TalkBack names and presses for every key; first-run tips card; docs read-through.
 
 ### v0.6.0
 - Landscape layout derived from every faceplate; tablet layout with the desk docked; one-handed mode.

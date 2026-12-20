@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.7.0 — 2026-12-20
+
+Graphti works with TalkBack, and explains itself the first time you open it.
+
+### Added
+- **TalkBack.** Every key is found and read by name, with its `2nd` and alpha functions, and can be pressed with TalkBack's double-tap. The screen opens the desk.
+- **First-run tips.** A card on first launch covers the three things nobody would guess: double-tap for the desk, dragging and pinching graphs, and turning the phone sideways. Settings can show it again.
+
+### Changed
+- **Docs read through** for the new layouts and corrected where Reset and the debug log live (in Settings on the desk).
+
 ## v0.6.0 — 2026-12-20
 
 Graphti turns with your phone and uses a tablet's space.

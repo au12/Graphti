@@ -18,6 +18,7 @@ class Settings(context: Context) {
     var usingDemo by mutableStateOf(prefs.getBoolean("usingDemo", false)); private set
     var smartSpeed by mutableStateOf(prefs.getBoolean("smartSpeed", true)); private set
     var graphGestures by mutableStateOf(prefs.getBoolean("graphGestures", true)); private set
+    var tipsSeen by mutableStateOf(prefs.getBoolean("tipsSeen", false)); private set
     var oneHanded by mutableStateOf(runCatching { com.au12.graphti.theme.OneHanded.valueOf(prefs.getString("oneHanded", "") ?: "") }.getOrDefault(com.au12.graphti.theme.OneHanded.OFF)); private set
 
     fun setTheme(id: String) { themeId = id; prefs.edit().putString("theme", id).apply() }
@@ -27,6 +28,7 @@ class Settings(context: Context) {
     fun setSmartSpeedOn(on: Boolean) { smartSpeed = on; prefs.edit().putBoolean("smartSpeed", on).apply() }
     fun setGraphGesturesOn(on: Boolean) { graphGestures = on; prefs.edit().putBoolean("graphGestures", on).apply() }
     fun setOneHandedMode(mode: com.au12.graphti.theme.OneHanded) { oneHanded = mode; prefs.edit().putString("oneHanded", mode.name).apply() }
+    fun setTipsSeenTo(seen: Boolean) { tipsSeen = seen; prefs.edit().putBoolean("tipsSeen", seen).apply() }
     fun setDemo(on: Boolean) { usingDemo = on; prefs.edit().putBoolean("usingDemo", on).apply() }
 
     companion object { const val DEFAULT_THEME = "classic-five" }

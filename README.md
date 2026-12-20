@@ -59,11 +59,14 @@ calculator you own and import it once. [docs/rom.md](docs/rom.md) explains how.
 
 - Double-tap the screen to open the desk. Settings (faceplate, screen style, haptics, ROM, reset, debug log) is on the desk.
 - Hold `2nd` or `alpha` with one finger and press another key with a second, or press them in turn.
+- Turn the phone sideways for the two-handed layout.
+- TalkBack reads every key by name, with its `2nd` and alpha functions.
 
 ## Limits
 
 - Monochrome models only: TI-83 Plus, TI-83 Plus Silver Edition, TI-84 Plus, TI-84 Plus Silver Edition.
-- Portrait only for now.
+- Tapping the calculator's screen itself (to place the graph cursor or pick a menu item) is not built yet.
+  It needs a debug log from a real calculator OS first.
 - Built and tested by automated tests and on the build machine. See
   [docs/troubleshooting.md](docs/troubleshooting.md) if something is off on your device, and send the debug log.
 
