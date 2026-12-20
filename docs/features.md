@@ -85,6 +85,35 @@ briefly and waiting for the calculator before the next. It knows what each key d
 
 Spaces are skipped. Anything else is listed as something it can't type.
 
+### Guidebook
+
+The red book holds 111 common commands: maths, numbers, probability, complex numbers, distributions,
+statistics, lists, matrices, graphing, programming and memory. Each entry gives the syntax (optional parts
+in brackets), where to find it on the keys, what it does, and usually an example. Search by name or by what
+the command does ("standard deviation" finds stdDev(). Menus are named rather than numbered, because item
+numbers moved between OS versions.
+
+The entries are written for Graphti from how the commands behave. They are not copied from a manual.
+
+### Files
+
+The folder sends files to the calculator and shares files from it.
+
+- **Send a file**: pick a calculator file (`.8xp`, `.8xl`, `.8xm`, `.8xk` and the other variable, group and app
+  files). It goes in as if sent over the link cable. Leave the calculator on the home screen while it receives.
+- **CSV to lists**: pick a CSV (commas, semicolons or tabs). Graphti shows each column of numbers and lets you
+  choose L1 to L6 for each, or skip it. A first row that isn't numbers is taken as headings. Cells that aren't
+  numbers are left out and counted. A list holds up to 999 numbers. Sending replaces what's in those lists.
+- **On the calculator**: the calculator's variables, with kind, size and whether they are archived. Tap one to
+  share it as a calculator file.
+
+You can also open or share a calculator file or CSV to Graphti from another app (Files, Drive, email).
+
+Graphti never sends a ROM, a saved state or an OS upgrade, even if it is renamed: it reads every file first.
+
+Reading the variable list uses the calculator OS's variable table, which Graphti checks for sense before
+reading. With the key-test demo there is no table, so the list says it can't be read.
+
 ### Settings
 
 The Settings button holds what the double-tap used to open: faceplate, screen style, haptics, ROM import,

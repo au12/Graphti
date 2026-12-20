@@ -195,6 +195,22 @@ class EmulatorTest {
         assertNull("no OS status with the demo", emulator.osStatus.value)
     }
 
+    @Test fun sendingChecksTheFileFirst() {
+        assertEquals(0, open(rom.path, powerOn = true))
+        val list = File(dir, "L1.8xl").apply { writeBytes(com.au12.graphti.core.CalcFiles.realList(1, listOf(1.0, 2.0, 3.0))) }
+        val junk = File(dir, "junk.8xp").apply { writeText("not a calculator file") }
+        fun send(f: File): Int { val l = CountDownLatch(1); var rc = 99; emulator.sendFile(f.path) { rc = it; l.countDown() }; assertTrue(l.await(30, TimeUnit.SECONDS)); return rc }
+        assertEquals("a ROM is never sent", -2, send(rom))
+        assertEquals("junk is not a calculator file", 8, send(junk))
+        // The demo program doesn't answer the link, so a good file times out instead of hanging.
+        val rc = send(list)
+        assertTrue("a valid list gets past the check and fails only at the link (got $rc)", rc in setOf(1, 2, 9))
+        val vars = CountDownLatch(1); var got: List<com.au12.graphti.core.CalcVar>? = listOf()
+        emulator.listVars { got = it; vars.countDown() }
+        assertTrue(vars.await(10, TimeUnit.SECONDS))
+        assertNull("the demo has no variable table", got)
+    }
+
     @Test fun savedStateComesBack() {
         assertEquals(0, open(rom.path, powerOn = true))
         emulator.resume()

@@ -99,6 +99,8 @@ fun Desk(
     onRewind: () -> Unit,
     onSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    onGuide: () -> Unit = {},
+    onFiles: () -> Unit = {},
 ) {
     val (hand, label) = rememberDeskFonts()
     val time = remember { SimpleDateFormat("h:mm a", Locale.getDefault()) }
@@ -132,14 +134,14 @@ fun Desk(
         }
 
         Column(
-            Modifier.weight(0.4f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = 14.dp, bottom = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            Modifier.weight(0.4f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = 12.dp, bottom = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             for ((i, n) in notes.withIndex()) {
                 StickyNote(n.name.ifEmpty { "Untitled" }, "SAVED ${time.format(Date(n.time))}", NoteColors[n.color.mod(NoteColors.size)], if (i % 2 == 0) 3f else -3f, hand, label) { onNote(n) }
             }
             Box(
-                Modifier.fillMaxWidth().height(64.dp).rotate(-2f).combinedClickable(onClick = onAddNote)
+                Modifier.fillMaxWidth().height(52.dp).rotate(-2f).combinedClickable(onClick = onAddNote)
                     .semantics { contentDescription = "Save the calculator as a sticky note" },
                 contentAlignment = Alignment.Center,
             ) {
@@ -149,6 +151,8 @@ fun Desk(
                 Text("+ note", style = TextStyle(fontFamily = hand, fontSize = 26.sp, color = Color(0xFFC9CED6)))
             }
             IndexCard(hand, label, typing, onType)
+            Guidebook(label, onGuide)
+            Folder(label, onFiles)
             DeskButton(if (rewindCount == 0) "REWIND" else "REWIND · $rewindCount", label, onRewind)
             DeskButton("SETTINGS", label, onSettings)
         }
@@ -159,11 +163,11 @@ fun Desk(
 @Composable
 private fun StickyNote(title: String, subtitle: String, color: Color, tilt: Float, hand: FontFamily, label: FontFamily, onClick: () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().heightIn(min = 96.dp).rotate(tilt).background(color).combinedClickable(onClick = onClick).padding(12.dp)
+        Modifier.fillMaxWidth().heightIn(min = 72.dp).rotate(tilt).background(color).combinedClickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp)
             .semantics { contentDescription = "Sticky note $title" },
     ) {
         Text(title, style = TextStyle(fontFamily = hand, fontSize = 24.sp, color = Color(0xFF22252B), lineHeight = 24.sp), maxLines = 3)
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(2.dp))
         Text(subtitle, style = TextStyle(fontFamily = label, fontSize = 11.sp, letterSpacing = 0.8.sp, color = Color(0xFF4D4A2C)))
     }
 }
@@ -172,18 +176,44 @@ private fun StickyNote(title: String, subtitle: String, color: Color, tilt: Floa
 @Composable
 private fun IndexCard(hand: FontFamily, label: FontFamily, typing: Boolean, onClick: () -> Unit) {
     Box(
-        Modifier.fillMaxWidth().height(104.dp).rotate(1.5f).background(Color(0xFFFBFAF5)).combinedClickable(onClick = onClick)
+        Modifier.fillMaxWidth().height(84.dp).rotate(1.5f).background(Color(0xFFFBFAF5)).combinedClickable(onClick = onClick)
             .semantics { contentDescription = "Type or paste an expression" },
     ) {
         Canvas(Modifier.fillMaxSize()) {
             drawLine(Color(0xFFE07A7A), Offset(0f, 30.dp.toPx()), Offset(size.width, 30.dp.toPx()), 1.dp.toPx())
-            var y = 52.dp.toPx()
+            var y = 54.dp.toPx()
             while (y < size.height) { drawLine(Color(0xFF9EC3E6), Offset(0f, y), Offset(size.width, y), 1.dp.toPx()); y += 20.dp.toPx() }
         }
         Column(Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
             Text(if (typing) "TYPING…" else "TYPE IT", style = TextStyle(fontFamily = label, fontSize = 14.sp, letterSpacing = 1.2.sp, color = Stamp))
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(6.dp))
             Text("sin(30)+√(2)", style = TextStyle(fontFamily = hand, fontSize = 22.sp, color = Ink))
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun Guidebook(label: FontFamily, onClick: () -> Unit) {
+    Box(
+        Modifier.fillMaxWidth().height(60.dp).rotate(-1.5f).background(Color(0xFF9C3D2A), RoundedCornerShape(topEnd = 6.dp, bottomEnd = 6.dp))
+            .combinedClickable(onClick = onClick).semantics { contentDescription = "Guidebook: every command with its syntax" },
+    ) {
+        Box(Modifier.width(12.dp).fillMaxHeight().background(Color(0x38000000)))
+        Column(Modifier.padding(start = 22.dp, top = 8.dp, end = 10.dp)) {
+            Text("GUIDEBOOK", style = TextStyle(fontFamily = label, fontSize = 18.sp, letterSpacing = 1.6.sp, color = Color(0xFFFFF5EE)))
+            Text("every command", style = TextStyle(fontFamily = label, fontSize = 13.sp, color = Color(0xFFFFE1D6)))
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun Folder(label: FontFamily, onClick: () -> Unit) {
+    Column(Modifier.fillMaxWidth().rotate(1f).combinedClickable(onClick = onClick).semantics { contentDescription = "Files: send programs and lists, or share them" }) {
+        Box(Modifier.width(64.dp).height(12.dp).background(Color(0xFFD9B77A), RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp)))
+        Box(Modifier.fillMaxWidth().height(48.dp).background(Color(0xFFE6C88E), RoundedCornerShape(topEnd = 6.dp, bottomStart = 4.dp, bottomEnd = 4.dp)).padding(12.dp)) {
+            Text("FILES", style = TextStyle(fontFamily = label, fontSize = 18.sp, letterSpacing = 1.6.sp, color = Color(0xFF4A3A1C)))
         }
     }
 }

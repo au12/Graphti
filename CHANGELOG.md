@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.4.0 — 2026-12-20
+
+Programs and lists move between Graphti and the rest of your phone, and a guidebook of commands sits on the desk.
+
+### Added
+- **Send files to the calculator.** Programs, lists, matrices, pictures, apps and other calculator files go in as if over the link cable: from Files on the desk, or by opening or sharing a file to Graphti from another app.
+- **CSV to lists.** Open a CSV and choose which column goes into which of L1 to L6. A heading row is recognised, and cells that aren't numbers are left out and counted.
+- **Share what's on the calculator.** Files lists the calculator's variables (programs, lists, matrices and so on, with size and whether archived) and shares any of them as a calculator file.
+- **Guidebook.** 111 commands with their syntax, where to find each one on the keys, what it does and an example. Search by name or by what it does. Written for Graphti, not copied from a manual.
+
+### Changed
+- **Never sends ROMs, saved states or OS upgrades.** The core can load all of those through the same path as programs; Graphti checks every file first and refuses them.
+- **A more compact desk** so the new guidebook and folder fit.
+
 ## v0.3.0 — 2026-12-20
 
 Graphs move under your fingers, and the calculator no longer makes you wait for it.

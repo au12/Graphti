@@ -17,6 +17,8 @@ draws a faceplate made for thumbs, and it is growing the things a phone can do t
 - **Made for touch.** Multi-touch keys, haptic clicks, and quick taps are never missed. Drag and pinch graphs.
 - **No waiting.** Smart speed runs the calculator up to 4 times faster while it works.
 - **A desk under the calculator.** Double-tap the screen: a paper tape of every answer, sticky notes that save the whole calculator, rewind, and a card to type or paste an expression.
+- **Files in and out.** Send programs and lists to the calculator, turn a CSV into lists, and share what's on the calculator.
+- **A guidebook.** Every common command with its syntax and where to find it, searchable.
 - **Keyboards work.** A hardware or Bluetooth keyboard types into the calculator.
 - **Picks up where you left off.** The whole calculator is saved when you leave and restored when you return.
 - **A key-test demo.** No ROM yet? A small built-in test program shows that the keys and screen work.

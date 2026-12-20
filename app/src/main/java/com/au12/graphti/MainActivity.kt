@@ -73,10 +73,49 @@ class MainActivity : ComponentActivity() {
     private val app get() = application as GraphtiApp
     /** Hardware keys go to the calculator only while it is showing and nothing else has the keyboard. */
     @Volatile var keyboardToCalculator = true
+    /** A file another app opened or shared with Graphti, waiting to be handled by the screen. */
+    val incoming = kotlinx.coroutines.flow.MutableStateFlow<Uri?>(null)
+
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); takeIncoming(intent) }
+
+    private fun takeIncoming(intent: Intent?) {
+        val uri = when (intent?.action) {
+            Intent.ACTION_VIEW -> intent.data
+            Intent.ACTION_SEND -> if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+                else @Suppress("DEPRECATION") intent.getParcelableExtra(Intent.EXTRA_STREAM)
+            else -> null
+        }
+        if (uri != null) incoming.value = uri
+    }
+
+    /** The name a picked or shared file goes by, for its extension. */
+    fun displayName(uri: Uri): String = runCatching {
+        contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) c.getString(0) else null
+        }
+    }.getOrNull() ?: uri.lastPathSegment ?: "file"
+
+    /** Copy a picked or shared file into the cache, up to [limit] bytes. Null if it couldn't be read or is too big. */
+    fun copyToCache(uri: Uri, name: String, limit: Long = 4L * 1024 * 1024): File? = runCatching {
+        val dir = File(cacheDir, "incoming").apply { mkdirs() }
+        val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_").take(64)
+        val out = File(dir, safe)
+        contentResolver.openInputStream(uri)!!.use { input ->
+            out.outputStream().use { o ->
+                val buf = ByteArray(64 * 1024); var total = 0L
+                while (true) { val n = input.read(buf); if (n < 0) break; total += n; if (total > limit) return@runCatching null; o.write(buf, 0, n) }
+            }
+        }
+        out
+    }.getOrNull()
+
+    fun shareFile(file: File, type: String, title: String) =
+        share(FileProvider.getUriForFile(this, "$packageName.files", file), type, title)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        takeIncoming(intent)
         setContent { GraphtiScreen(app, this) }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -178,6 +217,10 @@ private fun GraphtiScreen(app: GraphtiApp, activity: MainActivity) {
     val typing by app.emulator.typing.collectAsState()
     val deskVersion by app.deskVersion.collectAsState()
     val osStatus by app.emulator.osStatus.collectAsState()
+    val incoming by activity.incoming.collectAsState()
+    var vars by remember { mutableStateOf<List<com.au12.graphti.core.CalcVar>?>(null) }
+    var varsLoading by remember { mutableStateOf(false) }
+    var csv by remember { mutableStateOf<com.au12.graphti.core.CalcFiles.Csv?>(null) }
     val settings = app.settings
     val theme = remember(settings.themeId) { app.themes.byId(settings.themeId) }
     var deskOpen by remember { mutableStateOf(false) }
@@ -214,6 +257,67 @@ private fun GraphtiScreen(app: GraphtiApp, activity: MainActivity) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) importRom(uri) }
     val pickRom = { picker.launch(arrayOf("*/*")) }
 
+    fun sendMessage(rc: Int, name: String) = when (rc) {
+        0 -> "Sent $name to the calculator."
+        -2 -> "Graphti only sends programs, lists and other variables, never ROMs or OS files."
+        8 -> "$name isn't a calculator file."
+        6 -> "The calculator's memory is full."
+        -1 -> "Load a ROM first."
+        else -> "The calculator didn't take $name. Leave it on the home screen and try again."
+    }
+
+    fun sendPicked(uri: Uri) {
+        val name = activity.displayName(uri)
+        if (!com.au12.graphti.core.CalcFiles.isSendable(name)) { say("$name isn't a calculator file Graphti sends (programs, lists, apps and other variables)."); return }
+        scope.launch {
+            val file = withContext(Dispatchers.IO) { activity.copyToCache(uri, name) }
+            if (file == null) { say("$name couldn't be read."); return@launch }
+            app.emulator.sendFile(file.path) { rc -> file.delete(); say(sendMessage(rc, name)) }
+        }
+    }
+
+    fun openCsv(uri: Uri) {
+        scope.launch {
+            val text = withContext(Dispatchers.IO) { activity.copyToCache(uri, "data.csv", 1024 * 1024)?.let { f -> f.readText().also { f.delete() } } }
+            if (text == null) { say("That file couldn't be read."); return@launch }
+            csv = com.au12.graphti.core.CalcFiles.parseCsv(text)
+        }
+    }
+
+    fun sendLists(picks: List<Pair<Int, List<Double>>>) {
+        val dir = File(activity.cacheDir, "incoming").apply { mkdirs() }
+        var sent = 0; var failed: String? = null
+        for ((list, values) in picks) {
+            val f = File(dir, "L$list.8xl").apply { writeBytes(com.au12.graphti.core.CalcFiles.realList(list, values)) }
+            app.emulator.sendFile(f.path) { rc ->
+                f.delete()
+                if (rc == 0) sent++ else if (failed == null) failed = sendMessage(rc, "L$list")
+                if (list == picks.last().first) say(failed ?: "Sent ${picks.joinToString { "L${it.first}" }} to the calculator.")
+            }
+        }
+    }
+
+    fun refreshVars() { varsLoading = true; app.emulator.listVars { vars = it; varsLoading = false } }
+
+    fun shareVar(v: com.au12.graphti.core.CalcVar) {
+        val safe = v.name.replace(Regex("[^A-Za-z0-9_-]"), "_").ifEmpty { "var" }
+        val f = File(File(activity.cacheDir, "shared").apply { mkdirs() }, "$safe.${v.extension}")
+        app.emulator.exportVar(v, f.path) { ok ->
+            scope.launch { if (ok) activity.shareFile(f, "application/octet-stream", "Share ${v.name}") else snackbar.showSnackbar("${v.name} couldn't be read.") }
+        }
+    }
+
+    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) sendPicked(uri) }
+    val csvPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) openCsv(uri) }
+
+    androidx.compose.runtime.LaunchedEffect(incoming, machine) {
+        val uri = incoming ?: return@LaunchedEffect
+        if (machine == null) return@LaunchedEffect          // handled once a calculator is running
+        activity.incoming.value = null
+        val name = activity.displayName(uri).lowercase()
+        if (name.endsWith(".csv") || name.endsWith(".txt") || name.endsWith(".tsv")) openCsv(uri) else sendPicked(uri)
+    }
+
     BackHandler(enabled = deskOpen) { deskOpen = false }
 
     MaterialTheme(colorScheme = GraphtiColors) {
@@ -237,6 +341,8 @@ private fun GraphtiScreen(app: GraphtiApp, activity: MainActivity) {
                                 onType = { dialog = DeskDialog.Type },
                                 onRewind = { dialog = DeskDialog.Rewind },
                                 onSettings = { menuOpen = true },
+                                onGuide = { dialog = DeskDialog.Guide },
+                                onFiles = { dialog = DeskDialog.Files; refreshVars() },
                             )
                         }
                     }
@@ -290,7 +396,16 @@ private fun GraphtiScreen(app: GraphtiApp, activity: MainActivity) {
                 dialog = null; deskOpen = false
                 app.restore(p) { ok -> if (!ok) say("That rewind point couldn't be loaded.") }
             }, onDismiss = { dialog = null })
+            DeskDialog.Guide -> com.au12.graphti.desk.GuideSheet(app.guide, onDismiss = { dialog = null })
+            DeskDialog.Files -> com.au12.graphti.desk.FilesSheet(vars, varsLoading,
+                onSendFile = { filePicker.launch(arrayOf("*/*")) },
+                onSendCsv = { csvPicker.launch(arrayOf("text/*", "application/csv", "application/vnd.ms-excel", "*/*")) },
+                onShareVar = ::shareVar,
+                onDismiss = { dialog = null })
             null -> {}
+        }
+        csv?.let { c ->
+            com.au12.graphti.desk.CsvDialog(c, onSend = { picks -> csv = null; sendLists(picks) }, onDismiss = { csv = null })
         }
 
         if (menuOpen) {
@@ -314,4 +429,6 @@ private sealed interface DeskDialog {
     data object AddNote : DeskDialog
     data object Type : DeskDialog
     data object Rewind : DeskDialog
+    data object Guide : DeskDialog
+    data object Files : DeskDialog
 }

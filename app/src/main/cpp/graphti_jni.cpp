@@ -57,3 +57,15 @@ FN(jint, saveState)(JNIEnv *env, jobject, jstring path) { return gt_save_state(s
 FN(jint, loadState)(JNIEnv *env, jobject, jstring path) { return gt_load_state(str(env, path).c_str()); }
 FN(jint, sendFile)(JNIEnv *env, jobject, jstring path) { return gt_send_file(str(env, path).c_str()); }
 FN(jint, writeDemoRom)(JNIEnv *env, jobject, jstring path) { return gt_write_demo_rom(str(env, path).c_str()); }
+
+FN(jint, varsRead)(JNIEnv *, jobject) { return gt_vars_read(); }
+
+/** Name, type, size and archived flag of variable i, as "name\ttype\tsize\tarchived", or null. */
+FN(jstring, varInfo)(JNIEnv *env, jobject, jint i) {
+    char name[64]; int type = 0, size = 0, archived = 0;
+    if (gt_var_info(i, name, sizeof(name), &type, &size, &archived) != 0) return nullptr;
+    std::string out = std::string(name) + "\t" + std::to_string(type) + "\t" + std::to_string(size) + "\t" + std::to_string(archived);
+    return env->NewStringUTF(out.c_str());
+}
+
+FN(jint, varExport)(JNIEnv *env, jobject, jint i, jstring path) { return gt_var_export(i, str(env, path).c_str()); }

@@ -28,6 +28,7 @@ class GraphtiApp : Application() {
     /** Bumped when the tape, notes or rewind points change, so the desk redraws. */
     val deskVersion = MutableStateFlow(0L)
     private var pressesAtLastRewind = -1L
+    val guide by lazy { com.au12.graphti.desk.Guide.load(this) }
 
     override fun onCreate() {
         super.onCreate()

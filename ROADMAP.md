@@ -4,11 +4,14 @@
 
 _Updated 2026-12-20._
 
-- **Released:** v0.3.0, graph gestures and smart speed.
+- **Released:** v0.4.0, files and the guidebook.
 - **In progress:** nothing half done.
-- **Next step:** v0.4.0, files and the guidebook. Start with sending calculator files (`.8xp`, `.8xl`, ...)
-  in from the share sheet: the core already has `gt_send_file`. Then exporting variables, then the
-  command guidebook (write every entry ourselves from the OS's behaviour; never copy TI's guidebook text).
+- **Next step:** v0.5.0, your own themes: import and export theme JSON (validate with `ThemeValidator`,
+  refuse bad files with the problem list), then the in-app editor (drag keys to move, handles to resize,
+  edit labels and colours, snap to grid, undo; reorder nothing with buttons). Add a theme screenshot test.
+- **Tape as text idea:** the core has `GetRealAns` (interface/state.c), which reads Ans through the variable
+  table the same validated way Files does. That could add the answer as text to each printout without any
+  undocumented address. Try it once a real-OS debug log confirms Files can read the variable table.
 - **Needs a debug log from Adam's real calculator before building:** tap a menu row, tap an old entry, tap
   the graph to place the cursor, and the tape as text. The OS addresses for those (menu state, home-screen
   history, graph cursor) are not in the public documentation Graphti relies on, so they must be confirmed
@@ -28,6 +31,12 @@ _Updated 2026-12-20._
   fix first.
 
 ## Shipped
+
+### v0.4.0
+- Send calculator files in from Files, or by opening or sharing them to Graphti.
+- CSV to lists L1 to L6.
+- List and share the calculator's variables.
+- Guidebook of 111 commands, searchable.
 
 ### v0.3.0
 - Pan and zoom graphs with one and two fingers; the calculator's window follows.
@@ -56,10 +65,6 @@ _Updated 2026-12-20._
 ### After a real-OS debug log: touch the screen
 - Tap a menu row to choose it, tap an old entry to reuse it, tap a graph to place the cursor.
 - Paper tape printouts as text: copy an answer, reuse an entry.
-
-### v0.4.0: files and the guidebook
-- Programs, lists and apps in and out as calculator files; a CSV shared into a list.
-- Command search with syntax cards (the guidebook on the desk).
 
 ### v0.5.0: your own themes
 - Import and export theme files.

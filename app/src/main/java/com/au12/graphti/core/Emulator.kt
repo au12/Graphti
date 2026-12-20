@@ -96,6 +96,29 @@ class Emulator(private val log: DebugLog) : LcdSource {
     /** Stop typing and let go of every key. */
     fun cancelTyping() = post { script.clear(); scriptKey?.let { up(it) }; scriptKey = null; typing.value = false }
 
+    /** Send a calculator file. [done] gets 0, a link error code, or -2 for files Graphti never sends. */
+    fun sendFile(path: String, done: (Int) -> Unit) = post {
+        val rc = if (NativeCore.isOpen()) NativeCore.sendFile(path) else -1
+        log.note("send ${java.io.File(path).name}: $rc")
+        publishLcd(force = true)
+        done(rc)
+    }
+
+    /** The variables on the calculator, or null if its variable table can't be read. */
+    fun listVars(done: (List<CalcVar>?) -> Unit) = post {
+        val n = if (NativeCore.isOpen()) NativeCore.varsRead() else -1
+        done(if (n < 0) null else (0 until n).mapNotNull { i -> NativeCore.varInfo(i)?.let { CalcVar.parse(i, it) } })
+    }
+
+    /** Write a variable from the last [listVars] to a file. */
+    fun exportVar(v: CalcVar, path: String, done: (Boolean) -> Unit) = post {
+        // Re-read the table so the index is current, and check it is still the same variable.
+        val n = NativeCore.varsRead()
+        val ok = n > v.index && NativeCore.varInfo(v.index)?.let { CalcVar.parse(v.index, it) }?.name == v.name &&
+            NativeCore.varExport(v.index, path) == 0
+        done(ok)
+    }
+
     /** Copy the screen as plain pixels (1 = dark), on the emulator thread. */
     fun captureMono(done: (ByteArray?) -> Unit) = post {
         if (!NativeCore.isOpen()) { done(null); return@post }

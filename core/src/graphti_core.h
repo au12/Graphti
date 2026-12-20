@@ -51,8 +51,17 @@ int gt_save_state(const char *path);
 int gt_load_state(const char *path);
 
 /* Send a calculator file (.8xp, .8xl, .8xk, ...) into the running machine.
- * Returns 0 on success, otherwise a link error code. */
+ * Returns 0 on success, a link error code (1, 2 or 9 = the calculator didn't take it, 6 = its memory is
+ * full, 8 = not a calculator file), or -2 if the file is a ROM, saved state or OS upgrade, never sent. */
 int gt_send_file(const char *path);
+
+/* Read the calculator's variable table. Returns how many variables there are, or -1 if the table
+ * doesn't look valid (no OS running, or memory not as the OS keeps it). */
+int gt_vars_read(void);
+/* Name, type id, size in bytes and whether it is archived, for variable i of the last gt_vars_read. */
+int gt_var_info(int i, char *name, int name_cap, int *type, int *size, int *archived);
+/* Write variable i to a calculator file. Returns 0 on success. */
+int gt_var_export(int i, const char *path);
 
 /* Write the built-in demo ROM (1 MiB, an open key-test program, no TI code)
  * to a file. Returns 0 on success. */

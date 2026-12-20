@@ -5,6 +5,9 @@
 #include "keys.h"
 #include "savestate.h"
 #include "SendFile.h"
+#include "state.h"
+#include "var.h"
+#include "exportvar.h"
 #include "graphti_core.h"
 #include "demo_rom.h"
 
@@ -148,7 +151,46 @@ int gt_load_state(const char *path) {
 
 int gt_send_file(const char *path) {
 	if (g_calc == NULL) return -1;
+	// SendFile also loads ROMs and saved states and installs OS upgrades. Graphti only ever sends
+	// variables, groups and apps, so look at the file first.
+	TIFILE_t *var = importvar(path, FALSE);
+	if (var == NULL) return (int) LERR_FILE;
+	bool allowed = var->type == VAR_TYPE || var->type == GROUP_TYPE ||
+		(var->type == FLASH_TYPE && var->flash != NULL && var->flash->type == FLASH_TYPE_APP);
+	FreeTiFile(var);
+	if (!allowed) return -2;
 	return (int) SendFile(g_calc, path, SEND_CUR);
+}
+
+static symlist_t g_vars;
+static int g_var_count = -1;
+
+int gt_vars_read(void) {
+	g_var_count = -1;
+	if (g_calc == NULL || g_calc->model < TI_83P || g_calc->model >= TI_84PCSE) return -1;
+	if (state_build_symlist_83P(&g_calc->cpu, &g_vars) == NULL) return -1;
+	g_var_count = (int) g_vars.count;
+	return g_var_count;
+}
+
+int gt_var_info(int i, char *name, int name_cap, int *type, int *size, int *archived) {
+	if (g_calc == NULL || i < 0 || i >= g_var_count) return 1;
+	symbol83P_t *sym = &g_vars.symbols[i];
+	TCHAR buf[64];
+	if (Symbol_Name_to_String(g_calc->model, sym, buf, sizeof(buf)) == NULL) return 2;
+	snprintf(name, name_cap, "%s", buf);
+	*type = sym->type_ID;
+	*size = sym->length;
+	*archived = sym->page != 0;
+	return 0;
+}
+
+int gt_var_export(int i, const char *path) {
+	if (g_calc == NULL || i < 0 || i >= g_var_count) return 1;
+	MFILE *f = ExportVar(g_calc, (TCHAR *) path, &g_vars.symbols[i]);
+	if (f == NULL) return 2;
+	mclose(f);
+	return 0;
 }
 
 int gt_write_demo_rom(const char *path) {

@@ -1,0 +1,890 @@
+[
+ {
+  "category": "Math",
+  "name": "►Frac",
+  "syntax": "value►Frac",
+  "where": "MATH ▸ MATH",
+  "does": "Shows a decimal answer as a fraction when it can.",
+  "example": "0.375►Frac gives 3/8"
+ },
+ {
+  "category": "Math",
+  "name": "►Dec",
+  "syntax": "value►Dec",
+  "where": "MATH ▸ MATH",
+  "does": "Shows a fraction as a decimal.",
+  "example": "3/8►Dec gives .375"
+ },
+ {
+  "category": "Math",
+  "name": "³√(",
+  "syntax": "³√(value)",
+  "where": "MATH ▸ MATH",
+  "does": "Cube root.",
+  "example": "³√(27) gives 3"
+ },
+ {
+  "category": "Math",
+  "name": "ˣ√",
+  "syntax": "n ˣ√ value",
+  "where": "MATH ▸ MATH",
+  "does": "The nth root. Put the root's index first.",
+  "example": "4ˣ√81 gives 3"
+ },
+ {
+  "category": "Math",
+  "name": "fMin(",
+  "syntax": "fMin(expression,variable,lower,upper[,tolerance])",
+  "where": "MATH ▸ MATH",
+  "does": "Where an expression is smallest between two bounds. Gives the x, not the value.",
+  "example": "fMin(X²-4X,X,0,5) gives about 2"
+ },
+ {
+  "category": "Math",
+  "name": "fMax(",
+  "syntax": "fMax(expression,variable,lower,upper[,tolerance])",
+  "where": "MATH ▸ MATH",
+  "does": "Where an expression is largest between two bounds. Gives the x, not the value.",
+  "example": ""
+ },
+ {
+  "category": "Math",
+  "name": "nDeriv(",
+  "syntax": "nDeriv(expression,variable,value[,ε])",
+  "where": "MATH ▸ MATH",
+  "does": "The slope of an expression at a point, worked out numerically.",
+  "example": "nDeriv(X³,X,2) gives about 12"
+ },
+ {
+  "category": "Math",
+  "name": "fnInt(",
+  "syntax": "fnInt(expression,variable,lower,upper[,tolerance])",
+  "where": "MATH ▸ MATH",
+  "does": "The definite integral of an expression, worked out numerically.",
+  "example": "fnInt(X²,X,0,3) gives 9"
+ },
+ {
+  "category": "Math",
+  "name": "Σ(",
+  "syntax": "Σ(expression,variable,start,end)",
+  "where": "MATH ▸ MATH (OS 2.53MP and later)",
+  "does": "Adds up an expression for each whole number from start to end.",
+  "example": "Σ(K²,K,1,4) gives 30"
+ },
+ {
+  "category": "Math",
+  "name": "logBASE(",
+  "syntax": "logBASE(value,base)",
+  "where": "MATH ▸ MATH (OS 2.53MP and later)",
+  "does": "Logarithm in any base.",
+  "example": "logBASE(8,2) gives 3"
+ },
+ {
+  "category": "Math",
+  "name": "Solver",
+  "syntax": "Solver",
+  "where": "MATH ▸ MATH, at the bottom",
+  "does": "Opens the equation solver: type an equation equal to 0, then solve for any one variable.",
+  "example": ""
+ },
+ {
+  "category": "Number",
+  "name": "abs(",
+  "syntax": "abs(value)",
+  "where": "MATH ▸ NUM",
+  "does": "Distance from zero: drops the minus sign.",
+  "example": "abs(-7) gives 7"
+ },
+ {
+  "category": "Number",
+  "name": "round(",
+  "syntax": "round(value[,decimals])",
+  "where": "MATH ▸ NUM",
+  "does": "Rounds to a number of decimal places (9 if left out).",
+  "example": "round(π,3) gives 3.142"
+ },
+ {
+  "category": "Number",
+  "name": "iPart(",
+  "syntax": "iPart(value)",
+  "where": "MATH ▸ NUM",
+  "does": "The whole-number part, cutting off the decimals.",
+  "example": "iPart(-2.7) gives -2"
+ },
+ {
+  "category": "Number",
+  "name": "fPart(",
+  "syntax": "fPart(value)",
+  "where": "MATH ▸ NUM",
+  "does": "The part after the decimal point, keeping the sign.",
+  "example": "fPart(-2.7) gives -.7"
+ },
+ {
+  "category": "Number",
+  "name": "int(",
+  "syntax": "int(value)",
+  "where": "MATH ▸ NUM",
+  "does": "Rounds down to the next whole number at or below.",
+  "example": "int(-2.7) gives -3"
+ },
+ {
+  "category": "Number",
+  "name": "min(",
+  "syntax": "min(a,b) or min(list)",
+  "where": "MATH ▸ NUM, also 2nd LIST ▸ MATH",
+  "does": "The smaller of two values, or the smallest in a list.",
+  "example": ""
+ },
+ {
+  "category": "Number",
+  "name": "max(",
+  "syntax": "max(a,b) or max(list)",
+  "where": "MATH ▸ NUM, also 2nd LIST ▸ MATH",
+  "does": "The larger of two values, or the largest in a list.",
+  "example": ""
+ },
+ {
+  "category": "Number",
+  "name": "lcm(",
+  "syntax": "lcm(a,b)",
+  "where": "MATH ▸ NUM",
+  "does": "Least common multiple of two whole numbers.",
+  "example": "lcm(4,6) gives 12"
+ },
+ {
+  "category": "Number",
+  "name": "gcd(",
+  "syntax": "gcd(a,b)",
+  "where": "MATH ▸ NUM",
+  "does": "Greatest common divisor of two whole numbers.",
+  "example": "gcd(12,18) gives 6"
+ },
+ {
+  "category": "Number",
+  "name": "remainder(",
+  "syntax": "remainder(dividend,divisor)",
+  "where": "MATH ▸ NUM (OS 2.53MP and later)",
+  "does": "What is left over after whole-number division.",
+  "example": "remainder(17,5) gives 2"
+ },
+ {
+  "category": "Probability",
+  "name": "rand",
+  "syntax": "rand[(count)]",
+  "where": "MATH ▸ PRB",
+  "does": "A random number between 0 and 1, or a list of them.",
+  "example": ""
+ },
+ {
+  "category": "Probability",
+  "name": "nPr",
+  "syntax": "n nPr r",
+  "where": "MATH ▸ PRB",
+  "does": "Permutations: ordered ways to pick r things from n.",
+  "example": "5 nPr 2 gives 20"
+ },
+ {
+  "category": "Probability",
+  "name": "nCr",
+  "syntax": "n nCr r",
+  "where": "MATH ▸ PRB",
+  "does": "Combinations: ways to pick r things from n when order doesn't matter.",
+  "example": "5 nCr 2 gives 10"
+ },
+ {
+  "category": "Probability",
+  "name": "!",
+  "syntax": "n!",
+  "where": "MATH ▸ PRB",
+  "does": "Factorial.",
+  "example": "5! gives 120"
+ },
+ {
+  "category": "Probability",
+  "name": "randInt(",
+  "syntax": "randInt(lower,upper[,count])",
+  "where": "MATH ▸ PRB",
+  "does": "Random whole numbers between two bounds, both included.",
+  "example": "randInt(1,6) rolls a die"
+ },
+ {
+  "category": "Probability",
+  "name": "randNorm(",
+  "syntax": "randNorm(μ,σ[,count])",
+  "where": "MATH ▸ PRB",
+  "does": "Random numbers from a normal distribution.",
+  "example": ""
+ },
+ {
+  "category": "Probability",
+  "name": "randBin(",
+  "syntax": "randBin(trials,p[,count])",
+  "where": "MATH ▸ PRB",
+  "does": "Random numbers of successes from a binomial distribution.",
+  "example": ""
+ },
+ {
+  "category": "Complex",
+  "name": "conj(",
+  "syntax": "conj(value)",
+  "where": "MATH ▸ CPX",
+  "does": "Complex conjugate: flips the sign of the imaginary part.",
+  "example": ""
+ },
+ {
+  "category": "Complex",
+  "name": "real(",
+  "syntax": "real(value)",
+  "where": "MATH ▸ CPX",
+  "does": "The real part of a complex number.",
+  "example": ""
+ },
+ {
+  "category": "Complex",
+  "name": "imag(",
+  "syntax": "imag(value)",
+  "where": "MATH ▸ CPX",
+  "does": "The imaginary part of a complex number.",
+  "example": ""
+ },
+ {
+  "category": "Complex",
+  "name": "angle(",
+  "syntax": "angle(value)",
+  "where": "MATH ▸ CPX",
+  "does": "The angle of a complex number, in the current angle mode.",
+  "example": ""
+ },
+ {
+  "category": "Distributions",
+  "name": "normalpdf(",
+  "syntax": "normalpdf(x[,μ,σ])",
+  "where": "2nd DISTR (on vars)",
+  "does": "Height of the normal curve at x. Standard normal if μ and σ are left out.",
+  "example": ""
+ },
+ {
+  "category": "Distributions",
+  "name": "normalcdf(",
+  "syntax": "normalcdf(lower,upper[,μ,σ])",
+  "where": "2nd DISTR (on vars)",
+  "does": "Area under the normal curve between two values. Use -1E99 or 1E99 for no bound.",
+  "example": "normalcdf(-1,1) gives about .6827"
+ },
+ {
+  "category": "Distributions",
+  "name": "invNorm(",
+  "syntax": "invNorm(area[,μ,σ])",
+  "where": "2nd DISTR (on vars)",
+  "does": "The value with a given area to its left under the normal curve.",
+  "example": "invNorm(.975) gives about 1.96"
+ },
+ {
+  "category": "Distributions",
+  "name": "invT(",
+  "syntax": "invT(area,df)",
+  "where": "2nd DISTR (on vars) (OS 2.30 and later)",
+  "does": "The t value with a given area to its left.",
+  "example": ""
+ },
+ {
+  "category": "Distributions",
+  "name": "tpdf(",
+  "syntax": "tpdf(x,df)",
+  "where": "2nd DISTR (on vars)",
+  "does": "Height of the t curve at x.",
+  "example": ""
+ },
+ {
+  "category": "Distributions",
+  "name": "tcdf(",
+  "syntax": "tcdf(lower,upper,df)",
+  "where": "2nd DISTR (on vars)",
+  "does": "Area under the t curve between two values.",
+  "example": ""
+ },
+ {
+  "category": "Distributions",
+  "name": "χ²pdf(",
+  "syntax": "χ²pdf(x,df)",
+  "where": "2nd DISTR (on vars)",
+  "does": "Height of the chi-square curve at x.",
+  "example": ""
+ },
+ {
+  "category": "Distributions",
+  "name": "χ²cdf(",
+  "syntax": "χ²cdf(lower,upper,df)",
+  "where": "2nd DISTR (on vars)",
+  "does": "Area under the chi-square curve between two values.",
+  "example": ""
+ },
+ {
+  "category": "Distributions",
+  "name": "Fcdf(",
+  "syntax": "Fcdf(lower,upper,numerator df,denominator df)",
+  "where": "2nd DISTR (on vars)",
+  "does": "Area under the F curve between two values.",
+  "example": ""
+ },
+ {
+  "category": "Distributions",
+  "name": "binompdf(",
+  "syntax": "binompdf(trials,p[,x])",
+  "where": "2nd DISTR (on vars)",
+  "does": "Chance of exactly x successes. Without x, a list for every x.",
+  "example": "binompdf(10,.5,3) gives about .1172"
+ },
+ {
+  "category": "Distributions",
+  "name": "binomcdf(",
+  "syntax": "binomcdf(trials,p[,x])",
+  "where": "2nd DISTR (on vars)",
+  "does": "Chance of x or fewer successes.",
+  "example": ""
+ },
+ {
+  "category": "Distributions",
+  "name": "poissonpdf(",
+  "syntax": "poissonpdf(μ,x)",
+  "where": "2nd DISTR (on vars)",
+  "does": "Chance of exactly x events when μ are expected.",
+  "example": ""
+ },
+ {
+  "category": "Distributions",
+  "name": "poissoncdf(",
+  "syntax": "poissoncdf(μ,x)",
+  "where": "2nd DISTR (on vars)",
+  "does": "Chance of x or fewer events when μ are expected.",
+  "example": ""
+ },
+ {
+  "category": "Distributions",
+  "name": "geometpdf(",
+  "syntax": "geometpdf(p,x)",
+  "where": "2nd DISTR (on vars)",
+  "does": "Chance that the first success comes on try x.",
+  "example": ""
+ },
+ {
+  "category": "Distributions",
+  "name": "geometcdf(",
+  "syntax": "geometcdf(p,x)",
+  "where": "2nd DISTR (on vars)",
+  "does": "Chance that the first success comes by try x.",
+  "example": ""
+ },
+ {
+  "category": "Statistics",
+  "name": "1-Var Stats",
+  "syntax": "1-Var Stats [list,freqlist]",
+  "where": "STAT ▸ CALC",
+  "does": "Mean, sum, standard deviations, quartiles and more for one list. L1 if no list is given.",
+  "example": ""
+ },
+ {
+  "category": "Statistics",
+  "name": "2-Var Stats",
+  "syntax": "2-Var Stats [Xlist,Ylist,freqlist]",
+  "where": "STAT ▸ CALC",
+  "does": "Summary numbers for paired data in two lists.",
+  "example": ""
+ },
+ {
+  "category": "Statistics",
+  "name": "LinReg(ax+b)",
+  "syntax": "LinReg(ax+b) [Xlist,Ylist,freqlist,store to Y=]",
+  "where": "STAT ▸ CALC",
+  "does": "Fits a straight line. Shows r and r² when Stat Diagnostics is on (MODE on newer OS versions, CATALOG DiagnosticOn on older).",
+  "example": ""
+ },
+ {
+  "category": "Statistics",
+  "name": "QuadReg",
+  "syntax": "QuadReg [Xlist,Ylist,freqlist,store to Y=]",
+  "where": "STAT ▸ CALC",
+  "does": "Fits a parabola.",
+  "example": ""
+ },
+ {
+  "category": "Statistics",
+  "name": "ExpReg",
+  "syntax": "ExpReg [Xlist,Ylist,freqlist,store to Y=]",
+  "where": "STAT ▸ CALC",
+  "does": "Fits y = a·bˣ.",
+  "example": ""
+ },
+ {
+  "category": "Statistics",
+  "name": "SortA(",
+  "syntax": "SortA(list)",
+  "where": "STAT ▸ EDIT",
+  "does": "Sorts a list smallest first, in place.",
+  "example": ""
+ },
+ {
+  "category": "Statistics",
+  "name": "SortD(",
+  "syntax": "SortD(list)",
+  "where": "STAT ▸ EDIT",
+  "does": "Sorts a list largest first, in place.",
+  "example": ""
+ },
+ {
+  "category": "Statistics",
+  "name": "ClrList",
+  "syntax": "ClrList list[,list,...]",
+  "where": "STAT ▸ EDIT",
+  "does": "Empties lists without deleting them.",
+  "example": ""
+ },
+ {
+  "category": "Statistics",
+  "name": "SetUpEditor",
+  "syntax": "SetUpEditor [list,...]",
+  "where": "STAT ▸ EDIT",
+  "does": "Puts the list editor back to L1 to L6, or shows the lists you name.",
+  "example": ""
+ },
+ {
+  "category": "Statistics",
+  "name": "T-Test",
+  "syntax": "T-Test",
+  "where": "STAT ▸ TESTS",
+  "does": "Tests a mean when σ is unknown. Fill in the screen it opens, from data or from statistics.",
+  "example": ""
+ },
+ {
+  "category": "Statistics",
+  "name": "TInterval",
+  "syntax": "TInterval",
+  "where": "STAT ▸ TESTS",
+  "does": "A confidence interval for a mean when σ is unknown.",
+  "example": ""
+ },
+ {
+  "category": "Statistics",
+  "name": "1-PropZTest",
+  "syntax": "1-PropZTest",
+  "where": "STAT ▸ TESTS",
+  "does": "Tests one proportion.",
+  "example": ""
+ },
+ {
+  "category": "Statistics",
+  "name": "χ²-Test",
+  "syntax": "χ²-Test",
+  "where": "STAT ▸ TESTS",
+  "does": "Chi-square test on a matrix of observed counts.",
+  "example": ""
+ },
+ {
+  "category": "Lists",
+  "name": "seq(",
+  "syntax": "seq(expression,variable,begin,end[,step])",
+  "where": "2nd LIST (on stat) ▸ OPS",
+  "does": "Makes a list by working out an expression for each value.",
+  "example": "seq(X²,X,1,5) gives {1 4 9 16 25}"
+ },
+ {
+  "category": "Lists",
+  "name": "cumSum(",
+  "syntax": "cumSum(list)",
+  "where": "2nd LIST (on stat) ▸ OPS",
+  "does": "Running totals of a list.",
+  "example": "cumSum({1,2,3}) gives {1 3 6}"
+ },
+ {
+  "category": "Lists",
+  "name": "dim(",
+  "syntax": "dim(list)",
+  "where": "2nd LIST (on stat) ▸ OPS",
+  "does": "How many items a list has. Store a number to it to resize the list.",
+  "example": "5→dim(L1)"
+ },
+ {
+  "category": "Lists",
+  "name": "augment(",
+  "syntax": "augment(listA,listB)",
+  "where": "2nd LIST (on stat) ▸ OPS",
+  "does": "Joins two lists end to end.",
+  "example": ""
+ },
+ {
+  "category": "Lists",
+  "name": "ΔList(",
+  "syntax": "ΔList(list)",
+  "where": "2nd LIST (on stat) ▸ OPS",
+  "does": "Differences between neighbouring items.",
+  "example": "ΔList({1,4,9}) gives {3 5}"
+ },
+ {
+  "category": "Lists",
+  "name": "mean(",
+  "syntax": "mean(list[,freqlist])",
+  "where": "2nd LIST (on stat) ▸ MATH",
+  "does": "Average of a list.",
+  "example": ""
+ },
+ {
+  "category": "Lists",
+  "name": "median(",
+  "syntax": "median(list[,freqlist])",
+  "where": "2nd LIST (on stat) ▸ MATH",
+  "does": "Middle value of a list.",
+  "example": ""
+ },
+ {
+  "category": "Lists",
+  "name": "sum(",
+  "syntax": "sum(list[,start,end])",
+  "where": "2nd LIST (on stat) ▸ MATH",
+  "does": "Adds up a list, or part of it.",
+  "example": ""
+ },
+ {
+  "category": "Lists",
+  "name": "prod(",
+  "syntax": "prod(list[,start,end])",
+  "where": "2nd LIST (on stat) ▸ MATH",
+  "does": "Multiplies a list together.",
+  "example": ""
+ },
+ {
+  "category": "Lists",
+  "name": "stdDev(",
+  "syntax": "stdDev(list[,freqlist])",
+  "where": "2nd LIST (on stat) ▸ MATH",
+  "does": "Sample standard deviation of a list.",
+  "example": ""
+ },
+ {
+  "category": "Lists",
+  "name": "variance(",
+  "syntax": "variance(list[,freqlist])",
+  "where": "2nd LIST (on stat) ▸ MATH",
+  "does": "Sample variance of a list.",
+  "example": ""
+ },
+ {
+  "category": "Matrices",
+  "name": "det(",
+  "syntax": "det(matrix)",
+  "where": "2nd MATRIX (on x⁻¹) ▸ MATH",
+  "does": "Determinant of a square matrix.",
+  "example": ""
+ },
+ {
+  "category": "Matrices",
+  "name": "ᵀ",
+  "syntax": "matrixᵀ",
+  "where": "2nd MATRIX (on x⁻¹) ▸ MATH",
+  "does": "Transpose: rows become columns.",
+  "example": ""
+ },
+ {
+  "category": "Matrices",
+  "name": "rref(",
+  "syntax": "rref(matrix)",
+  "where": "2nd MATRIX (on x⁻¹) ▸ MATH",
+  "does": "Reduced row-echelon form, as used to solve systems of equations.",
+  "example": ""
+ },
+ {
+  "category": "Matrices",
+  "name": "identity(",
+  "syntax": "identity(size)",
+  "where": "2nd MATRIX (on x⁻¹) ▸ MATH",
+  "does": "An identity matrix of the given size.",
+  "example": ""
+ },
+ {
+  "category": "Graphing",
+  "name": "zero",
+  "syntax": "zero",
+  "where": "2nd CALC (on trace)",
+  "does": "Finds where a graph crosses the x-axis: set a left bound, a right bound and a guess.",
+  "example": ""
+ },
+ {
+  "category": "Graphing",
+  "name": "minimum, maximum",
+  "syntax": "minimum / maximum",
+  "where": "2nd CALC (on trace)",
+  "does": "Finds the lowest or highest point of a graph between two bounds.",
+  "example": ""
+ },
+ {
+  "category": "Graphing",
+  "name": "intersect",
+  "syntax": "intersect",
+  "where": "2nd CALC (on trace)",
+  "does": "Finds where two graphs meet: pick each curve, then make a guess.",
+  "example": ""
+ },
+ {
+  "category": "Graphing",
+  "name": "dy/dx",
+  "syntax": "dy/dx",
+  "where": "2nd CALC (on trace)",
+  "does": "The slope of a graph at the point you choose.",
+  "example": ""
+ },
+ {
+  "category": "Graphing",
+  "name": "∫f(x)dx",
+  "syntax": "∫f(x)dx",
+  "where": "2nd CALC (on trace)",
+  "does": "Shades and works out the area under a graph between two points.",
+  "example": ""
+ },
+ {
+  "category": "Graphing",
+  "name": "ZStandard",
+  "syntax": "ZStandard",
+  "where": "ZOOM",
+  "does": "Sets the window back to -10 to 10 both ways.",
+  "example": ""
+ },
+ {
+  "category": "Graphing",
+  "name": "ZTrig",
+  "syntax": "ZTrig",
+  "where": "ZOOM",
+  "does": "A window suited to trig graphs.",
+  "example": ""
+ },
+ {
+  "category": "Graphing",
+  "name": "ZoomFit",
+  "syntax": "ZoomFit",
+  "where": "ZOOM",
+  "does": "Keeps the x range and fits y to show the whole graph.",
+  "example": ""
+ },
+ {
+  "category": "Graphing",
+  "name": "ZDecimal",
+  "syntax": "ZDecimal",
+  "where": "ZOOM",
+  "does": "A window where each pixel step is 0.1, so trace lands on tidy numbers.",
+  "example": ""
+ },
+ {
+  "category": "Graphing",
+  "name": "ZSquare",
+  "syntax": "ZSquare",
+  "where": "ZOOM",
+  "does": "Adjusts the window so circles look round.",
+  "example": ""
+ },
+ {
+  "category": "Graphing",
+  "name": "ZoomStat",
+  "syntax": "ZoomStat",
+  "where": "ZOOM",
+  "does": "Fits the window to the data in the stat plots that are on.",
+  "example": ""
+ },
+ {
+  "category": "Graphing",
+  "name": "ClrDraw",
+  "syntax": "ClrDraw",
+  "where": "2nd DRAW (on prgm)",
+  "does": "Wipes drawings off the graph screen.",
+  "example": ""
+ },
+ {
+  "category": "Graphing",
+  "name": "Line(",
+  "syntax": "Line(X1,Y1,X2,Y2)",
+  "where": "2nd DRAW (on prgm)",
+  "does": "Draws a line between two points, in graph coordinates.",
+  "example": ""
+ },
+ {
+  "category": "Graphing",
+  "name": "Circle(",
+  "syntax": "Circle(X,Y,radius)",
+  "where": "2nd DRAW (on prgm)",
+  "does": "Draws a circle, in graph coordinates.",
+  "example": ""
+ },
+ {
+  "category": "Graphing",
+  "name": "Text(",
+  "syntax": "Text(row,column,value)",
+  "where": "2nd DRAW (on prgm)",
+  "does": "Writes small text on the graph screen, by pixel row and column.",
+  "example": ""
+ },
+ {
+  "category": "Graphing",
+  "name": "Shade(",
+  "syntax": "Shade(lower,upper[,Xleft,Xright,pattern,density])",
+  "where": "2nd DRAW (on prgm)",
+  "does": "Shades between two functions.",
+  "example": ""
+ },
+ {
+  "category": "Programming",
+  "name": "If",
+  "syntax": "If condition:command",
+  "where": "PRGM ▸ CTL (in the program editor)",
+  "does": "Runs the next command only when the condition is true.",
+  "example": ""
+ },
+ {
+  "category": "Programming",
+  "name": "Then … Else … End",
+  "syntax": "If condition:Then:…:Else:…:End",
+  "where": "PRGM ▸ CTL (in the program editor)",
+  "does": "Runs a block when the condition is true, and the Else block otherwise.",
+  "example": ""
+ },
+ {
+  "category": "Programming",
+  "name": "For(",
+  "syntax": "For(variable,begin,end[,step]):…:End",
+  "where": "PRGM ▸ CTL (in the program editor)",
+  "does": "Repeats a block, counting a variable from begin to end.",
+  "example": ""
+ },
+ {
+  "category": "Programming",
+  "name": "While",
+  "syntax": "While condition:…:End",
+  "where": "PRGM ▸ CTL (in the program editor)",
+  "does": "Repeats a block while the condition is true, checking first.",
+  "example": ""
+ },
+ {
+  "category": "Programming",
+  "name": "Repeat",
+  "syntax": "Repeat condition:…:End",
+  "where": "PRGM ▸ CTL (in the program editor)",
+  "does": "Repeats a block until the condition is true, checking at the end, so it runs at least once.",
+  "example": ""
+ },
+ {
+  "category": "Programming",
+  "name": "Lbl, Goto",
+  "syntax": "Lbl name … Goto name",
+  "where": "PRGM ▸ CTL (in the program editor)",
+  "does": "Jumps to a label. Names are one or two characters.",
+  "example": ""
+ },
+ {
+  "category": "Programming",
+  "name": "Menu(",
+  "syntax": "Menu(\"title\",\"choice\",label,…)",
+  "where": "PRGM ▸ CTL (in the program editor)",
+  "does": "Shows a menu of up to seven choices that jump to labels.",
+  "example": ""
+ },
+ {
+  "category": "Programming",
+  "name": "Pause",
+  "syntax": "Pause [value]",
+  "where": "PRGM ▸ CTL (in the program editor)",
+  "does": "Waits for enter, optionally showing a value.",
+  "example": ""
+ },
+ {
+  "category": "Programming",
+  "name": "Return, Stop",
+  "syntax": "Return / Stop",
+  "where": "PRGM ▸ CTL (in the program editor)",
+  "does": "Return goes back to the program that called this one; Stop ends everything.",
+  "example": ""
+ },
+ {
+  "category": "Programming",
+  "name": "Disp",
+  "syntax": "Disp value[,value,...]",
+  "where": "PRGM ▸ I/O (in the program editor)",
+  "does": "Shows values or text on the home screen.",
+  "example": ""
+ },
+ {
+  "category": "Programming",
+  "name": "Input",
+  "syntax": "Input [\"prompt\",]variable",
+  "where": "PRGM ▸ I/O (in the program editor)",
+  "does": "Asks for a value and stores it.",
+  "example": ""
+ },
+ {
+  "category": "Programming",
+  "name": "Prompt",
+  "syntax": "Prompt variable[,variable,...]",
+  "where": "PRGM ▸ I/O (in the program editor)",
+  "does": "Asks for each variable by name.",
+  "example": ""
+ },
+ {
+  "category": "Programming",
+  "name": "Output(",
+  "syntax": "Output(row,column,value)",
+  "where": "PRGM ▸ I/O (in the program editor)",
+  "does": "Writes on the home screen at a row (1 to 8) and column (1 to 16).",
+  "example": ""
+ },
+ {
+  "category": "Programming",
+  "name": "getKey",
+  "syntax": "getKey",
+  "where": "PRGM ▸ I/O (in the program editor)",
+  "does": "The code of the key being pressed, or 0 if none. Use it in a loop to read keys.",
+  "example": ""
+ },
+ {
+  "category": "Programming",
+  "name": "ClrHome",
+  "syntax": "ClrHome",
+  "where": "PRGM ▸ I/O (in the program editor)",
+  "does": "Clears the home screen.",
+  "example": ""
+ },
+ {
+  "category": "Memory",
+  "name": "Ans",
+  "syntax": "Ans",
+  "where": "2nd ANS (on (−))",
+  "does": "The last answer. Starting an entry with an operator uses it automatically.",
+  "example": ""
+ },
+ {
+  "category": "Memory",
+  "name": "Entry",
+  "syntax": "2nd ENTRY",
+  "where": "2nd ENTRY (on enter)",
+  "does": "Brings back earlier entries to edit. Press it again to go further back.",
+  "example": ""
+ },
+ {
+  "category": "Memory",
+  "name": "sto→",
+  "syntax": "value→variable",
+  "where": "sto→",
+  "does": "Stores a value in a variable.",
+  "example": "5→A"
+ },
+ {
+  "category": "Memory",
+  "name": "DelVar",
+  "syntax": "DelVar variable",
+  "where": "2nd CATALOG (on 0)",
+  "does": "Deletes a variable.",
+  "example": ""
+ },
+ {
+  "category": "Memory",
+  "name": "Archive, UnArchive",
+  "syntax": "Archive variable / UnArchive variable",
+  "where": "2nd MEM (on +)",
+  "does": "Moves a variable to or from archive, where a RAM clear can't erase it.",
+  "example": ""
+ }
+]

@@ -26,4 +26,7 @@ object NativeCore {
     external fun loadState(path: String): Int
     external fun sendFile(path: String): Int
     external fun writeDemoRom(path: String): Int
+    external fun varsRead(): Int
+    external fun varInfo(i: Int): String?
+    external fun varExport(i: Int, path: String): Int
 }
