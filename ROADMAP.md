@@ -8,6 +8,9 @@ _Updated 2026-12-20._
 - **In progress:** nothing half done.
 - **Next step:** v0.2.0, the desk (see below). Start with the paper tape: record each home-screen entry and
   answer, then the desk view opened by double-tapping the screen.
+- **CI:** the first release run passed end to end and published `Graphti-0.1.0.apk`. It was signed with a
+  throwaway key because the repository has no signing secrets yet; until Adam adds them, each release has to
+  be installed over an uninstall.
 - **Not yet tried on a real phone or with a real ROM.** Everything so far is verified by the automated
   tests and the JVM screenshots only. Adam's first run on his phone with his TI-84 Plus ROM decides what to
   fix first.
