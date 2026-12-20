@@ -14,7 +14,8 @@ draws a faceplate made for thumbs, and it is growing the things a phone can do t
 - **Runs the real calculator.** Load a ROM made from your own calculator and it boots, pixel for pixel.
 - **Faceplates as themes.** Three layouts are built in. Every key shows its main, `2nd` and `alpha` function.
 - **A screen that looks like a screen.** Crisp, reflective (dot grid and soft shadow) or backlit.
-- **Made for touch.** Multi-touch keys, haptic clicks, and quick taps are never missed.
+- **Made for touch.** Multi-touch keys, haptic clicks, and quick taps are never missed. Drag and pinch graphs.
+- **No waiting.** Smart speed runs the calculator up to 4 times faster while it works.
 - **A desk under the calculator.** Double-tap the screen: a paper tape of every answer, sticky notes that save the whole calculator, rewind, and a card to type or paste an expression.
 - **Keyboards work.** A hardware or Bluetooth keyboard types into the calculator.
 - **Picks up where you left off.** The whole calculator is saved when you leave and restored when you return.

@@ -59,6 +59,7 @@ BUF = 0xC000
 a = Asm()
 a.db(0xF3)                                  # di
 a.db(0x31); a.dw(0xFFF0)                    # ld sp,FFF0h
+a.db(0x3E, 0x81, 0xD3, 0x07)                # ld a,81h / out (7),a   RAM page 1 at 8000h, as the OS maps it
 for cmd in (0x01, 0x07, 0x03, 0xEC):        # 8-bit, column auto-increment, display on, contrast
     a.db(0x3E, cmd); a.abs16([0xCD], 'lcdcmd')
 a.label('main')

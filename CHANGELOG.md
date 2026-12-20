@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.3.0 — 2026-12-20
+
+Graphs move under your fingers, and the calculator no longer makes you wait for it.
+
+### Added
+- **Pan and zoom graphs.** On the graph screen, drag with one finger to move and pinch with two to zoom. The picture follows your fingers, and when you lift them Graphti sets the calculator's window to match and redraws, so WINDOW shows the new values too.
+- **Smart speed.** While the calculator is working (drawing a graph, running a program) it runs up to 4 times faster; while it waits for a key it runs at real speed, so key timing and the cursor blink stay true. Switch it off in Settings.
+- **Calculator status** in Settings: which screen the calculator's OS says is showing and, on the graph, its window. Graph gestures act only while it says Graph, and they check again before changing anything.
+
+### Changed
+- **The key-test demo maps memory the way the calculator OS does**, so the tests exercise the same memory the graph gestures write.
+
 ## v0.2.0 — 2026-12-20
 
 Double-tap the screen and the calculator slides down to show a desk: a paper tape of everything you've worked out, sticky notes that save the whole calculator, rewind, and a card for typing or pasting an expression.

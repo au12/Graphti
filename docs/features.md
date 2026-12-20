@@ -96,6 +96,28 @@ A hardware or Bluetooth keyboard types into the calculator while the calculator 
 characters are typed as in Type it. The arrows, Enter, Backspace (del) and Esc (clear) act as those keys and
 can be held down.
 
+## Graphs under your fingers
+
+On the graph screen, drag with one finger to move the graph and pinch with two to zoom. While your fingers
+are down the picture follows them; when they lift, Graphti sets the calculator's window (Xmin, Xmax, Ymin,
+Ymax) to what you see and the calculator redraws. WINDOW shows the new values, and ZOOM still works as usual.
+Xscl and Yscl are left alone.
+
+This reads and writes the calculator OS's memory, so it acts only while the OS says the graph is showing,
+and it checks again just before writing. Switch it off in Settings ("Pan and zoom graphs").
+
+## Smart speed
+
+The calculator waits for keys by halting its processor. While it is not halted (drawing a graph, solving,
+running a program) Graphti gives it 4 times as much time; while it waits, it runs at real speed, so key
+repeat and the cursor blink are unchanged. Switch it off in Settings to see true calculator speed.
+
+## Calculator status
+
+Settings shows what Graphti reads from the calculator OS: the screen it says is showing and, on the graph,
+the window. With the debug log on, every change is logged. If the status doesn't match what is on the
+screen, please send the debug log: features that rely on the OS's memory depend on it.
+
 ## Saved automatically
 
 When you leave Graphti the whole machine is saved, and it is restored when you come back: the screen,

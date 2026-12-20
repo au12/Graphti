@@ -16,11 +16,15 @@ class Settings(context: Context) {
     var haptics by mutableStateOf(prefs.getBoolean("haptics", true)); private set
     var debugLog by mutableStateOf(prefs.getBoolean("debugLog", false)); private set
     var usingDemo by mutableStateOf(prefs.getBoolean("usingDemo", false)); private set
+    var smartSpeed by mutableStateOf(prefs.getBoolean("smartSpeed", true)); private set
+    var graphGestures by mutableStateOf(prefs.getBoolean("graphGestures", true)); private set
 
     fun setTheme(id: String) { themeId = id; prefs.edit().putString("theme", id).apply() }
     fun setLcd(style: LcdStyle) { lcdStyle = style; prefs.edit().putString("lcd", style.name).apply() }
     fun setHapticsOn(on: Boolean) { haptics = on; prefs.edit().putBoolean("haptics", on).apply() }
     fun setDebugLogOn(on: Boolean) { debugLog = on; prefs.edit().putBoolean("debugLog", on).apply() }
+    fun setSmartSpeedOn(on: Boolean) { smartSpeed = on; prefs.edit().putBoolean("smartSpeed", on).apply() }
+    fun setGraphGesturesOn(on: Boolean) { graphGestures = on; prefs.edit().putBoolean("graphGestures", on).apply() }
     fun setDemo(on: Boolean) { usingDemo = on; prefs.edit().putBoolean("usingDemo", on).apply() }
 
     companion object { const val DEFAULT_THEME = "classic-five" }

@@ -108,7 +108,8 @@ class ScreenshotTest {
     @Test fun desk() {
         val assets = ApplicationProvider.getApplicationContext<android.app.Application>().assets
         val theme = ThemeJson.decode(assets.open("themes/classic-five.json").bufferedReader().use { it.readText() })
-        val now = System.currentTimeMillis()
+        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("America/New_York"))
+        val now = 1_766_249_160_000L      // a fixed time, so the picture only changes when the design does
         val tape = listOf("3^4" to "81", "48/.75" to "64", "15*1.0825" to "16.2375", "(4+9)*12/5" to "31.2", "7^2+24^2" to "625")
             .mapIndexed { i, l -> TapeEntry(now - (5 - i) * 60_000L, printout(listOf(l))) }
         val notes = listOf(

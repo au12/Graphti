@@ -37,6 +37,7 @@ class GraphtiApp : Application() {
         store = RomStore(this)
         themes = ThemeStore(this)
         emulator = Emulator(log)
+        emulator.smartSpeed = settings.smartSpeed
         tape = TapeStore(File(filesDir, "tape.bin"))
         notes = StateShelf(File(filesDir, "notes"))
         rewind = StateShelf(File(cacheDir, "rewind"), capacity = REWIND_POINTS)

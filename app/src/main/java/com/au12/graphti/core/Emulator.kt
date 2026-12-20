@@ -7,6 +7,9 @@ import java.util.concurrent.locks.LockSupport
 /** What the emulated calculator is, once a ROM is loaded. */
 data class Machine(val model: String, val osVersion: String, val demo: Boolean)
 
+/** What Graphti reads from the OS's memory: the screen showing, and the graph window when there is one. */
+data class OsStatus(val context: Int, val window: GraphWindow?)
+
 /** Something that can supply the calculator screen: the emulator, or a fixed picture in tests. */
 interface LcdSource {
     /** Bumped whenever the screen contents change. */
@@ -32,6 +35,13 @@ class Emulator(private val log: DebugLog) : LcdSource {
     @Volatile private var paused = true
     @Volatile private var quit = false
     private var thread: Thread? = null
+
+    /** Read from the OS about four times a second. Null with the demo ROM or no ROM. */
+    val osStatus = MutableStateFlow<OsStatus?>(null)
+    /** Run faster than real time while the calculator is busy, real time while it waits for keys. */
+    @Volatile var smartSpeed = true
+    /** Emulated time since start, in microseconds. */
+    @Volatile var emulatedMicros = 0L; private set
 
     /** True while typed text is being keyed in. */
     val typing = MutableStateFlow(false)
@@ -144,9 +154,11 @@ class Emulator(private val log: DebugLog) : LcdSource {
             if (powerOn) NativeCore.turnOn()
             val m = Machine(NativeCore.model(), NativeCore.osVersion(), demo)
             machine.value = m
+            osStatus.value = null
             log.note("opened $path -> ${m.model} OS ${m.osVersion.ifEmpty { "?" }} demo=$demo")
         } else {
             machine.value = null
+            osStatus.value = null
             log.note("open failed ($rc): $path")
         }
         publishLcd(force = true)
@@ -159,13 +171,30 @@ class Emulator(private val log: DebugLog) : LcdSource {
         done(rc)
     }
 
-    fun close() = post { NativeCore.close(); machine.value = null; publishLcd(force = true) }
+    fun close() = post { NativeCore.close(); machine.value = null; osStatus.value = null; publishLcd(force = true) }
+
+    /**
+     * Apply a pan or pinch on the graph screen: write the new window and redraw. Done only while the OS says
+     * the graph is showing, so a stale gesture can never write into another screen's memory.
+     */
+    fun graphGesture(dx: Double, dy: Double, scale: Double, cx: Double, cy: Double) = post {
+        val m = machine.value ?: return@post
+        if (m.demo || OsMemory.context() != OsMemory.CX_GRAPH) { log.note("graph gesture ignored: not on the graph"); return@post }
+        val now = OsMemory.readWindow() ?: run { log.note("graph gesture ignored: window unreadable"); return@post }
+        val next = now.afterGesture(dx, dy, scale, cx, cy) ?: return@post
+        OsMemory.writeWindow(next)
+        log.note("graph window $now -> $next")
+        script.addLast(CalcKey.GRAPH)
+        if (scriptKey == null && scriptNext < clockMicros) scriptNext = clockMicros
+        typing.value = true
+    }
 
     override fun copyLcd(out: ByteArray) { synchronized(lcdLock) { System.arraycopy(lcd, 0, out, 0, lcd.size) } }
 
     private fun loop() {
         var last = System.nanoTime()
         var sinceFrame = 0L
+        var sinceStatus = 0L
         while (!quit) {
             while (true) { val c = commands.poll() ?: break; try { c() } catch (t: Throwable) { log.note("command failed: $t") } }
             val now = System.nanoTime()
@@ -174,19 +203,35 @@ class Emulator(private val log: DebugLog) : LcdSource {
                 LockSupport.parkNanos(20_000_000L)
                 continue
             }
-            val micros = ((now - last) / 1000L).coerceIn(0L, MAX_STEP_MICROS)
+            var micros = ((now - last) / 1000L).coerceIn(0L, MAX_STEP_MICROS)
             last = now
+            // While the calculator is working (not halted waiting for a key), give it extra time.
+            if (smartSpeed && busy && script.isEmpty() && scriptKey == null && downAt.isEmpty()) micros *= TURBO
             if (micros > 0) {
                 NativeCore.runMicros(micros)
+                busy = !NativeCore.isIdle()
                 clockMicros += micros
+                emulatedMicros = clockMicros
+                sinceStatus += micros
                 if (releaseAt.isNotEmpty()) for (k in releaseAt.filterValues { it <= clockMicros }.keys.toList()) up(k)
                 tick()
                 sinceFrame += micros
                 if (sinceFrame >= FRAME_MICROS) { sinceFrame = 0; publishLcd(force = false) }
+                if (sinceStatus >= STATUS_MICROS) { sinceStatus = 0; readStatus() }
             }
             LockSupport.parkNanos(4_000_000L)
         }
         NativeCore.close()
+    }
+
+    private var busy = false
+
+    private fun readStatus() {
+        val m = machine.value
+        if (m == null || m.demo) { if (osStatus.value != null) osStatus.value = null; return }
+        val cx = OsMemory.context()
+        val st = OsStatus(cx, if (cx == OsMemory.CX_GRAPH) OsMemory.readWindow() else null)
+        if (st != osStatus.value) { osStatus.value = st; log.detail("os: ${OsMemory.contextName(cx)} ${st.window ?: ""}") }
     }
 
     private fun publishLcd(force: Boolean) {
@@ -204,6 +249,8 @@ class Emulator(private val log: DebugLog) : LcdSource {
         const val MAX_STEP_MICROS = 50_000L
         const val FRAME_MICROS = 16_000L
         const val GAP_MICROS = 30_000L
+        const val TURBO = 4L
+        const val STATUS_MICROS = 250_000L
         const val IDLE_WAIT_MICROS = 400_000L
         const val PRINT_MIN_MICROS = 80_000L
         const val PRINT_MAX_MICROS = 3_000_000L

@@ -79,6 +79,8 @@ fun MenuSheet(
     onReset: () -> Unit,
     onDebugLogChange: (Boolean) -> Unit,
     onShareLog: () -> Unit,
+    osStatus: com.au12.graphti.core.OsStatus? = null,
+    onSmartSpeedChange: (Boolean) -> Unit = {},
 ) {
     var confirmReset by remember { mutableStateOf(false) }
     ModalBottomSheet(onDismissRequest = onDismiss) {
@@ -93,12 +95,30 @@ fun MenuSheet(
             }
             Spacer(Modifier.height(8.dp))
             SwitchRow("Key haptics", settings.haptics) { settings.setHapticsOn(it) }
+            SwitchRow("Smart speed", settings.smartSpeed, onSmartSpeedChange)
+            Text("Runs the calculator up to 4 times faster while it is working, so graphs and programs finish sooner. Real speed while it waits for keys.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            SwitchRow("Pan and zoom graphs", settings.graphGestures) { settings.setGraphGesturesOn(it) }
+            Text("On the graph screen, drag with one finger to move and pinch to zoom. The calculator's window changes to match.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             Section("Calculator")
             Text(
                 if (machine == null) "No ROM loaded" else if (machine.demo) "Key-test demo" else "${machine.model}${if (machine.osVersion.isNotEmpty()) ", OS ${machine.osVersion}" else ""}",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (machine != null && !machine.demo) {
+                val s = osStatus
+                Text(
+                    if (s == null) "Status: reading…" else buildString {
+                        append("Status: ").append(com.au12.graphti.core.OsMemory.contextName(s.context))
+                        s.window?.let { w -> append("\nWindow: X ").append(fmt(w.xmin)).append(" to ").append(fmt(w.xmax)).append(", Y ").append(fmt(w.ymin)).append(" to ").append(fmt(w.ymax)) }
+                    },
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text("Graph gestures work only while this says Graph. If it doesn't match the screen you are on, please send the debug log.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             ActionRow("Import a ROM file", onImport)
             if (machine != null) ActionRow("Reset the calculator") { confirmReset = true }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
@@ -118,6 +138,8 @@ fun MenuSheet(
         )
     }
 }
+
+private fun fmt(v: Double): String = if (v == Math.rint(v) && Math.abs(v) < 1e9) v.toLong().toString() else "%.4g".format(v)
 
 @Composable
 private fun Section(title: String) {

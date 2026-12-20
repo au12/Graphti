@@ -177,6 +177,7 @@ private fun GraphtiScreen(app: GraphtiApp, activity: MainActivity) {
     val machine by app.emulator.machine.collectAsState()
     val typing by app.emulator.typing.collectAsState()
     val deskVersion by app.deskVersion.collectAsState()
+    val osStatus by app.emulator.osStatus.collectAsState()
     val settings = app.settings
     val theme = remember(settings.themeId) { app.themes.byId(settings.themeId) }
     var deskOpen by remember { mutableStateOf(false) }
@@ -248,6 +249,8 @@ private fun GraphtiScreen(app: GraphtiApp, activity: MainActivity) {
                             theme, app.emulator, settings.lcdStyle, settings.haptics,
                             onPress = app.emulator::press, onRelease = app.emulator::release,
                             onLcdDoubleTap = { deskOpen = !deskOpen },
+                            graphGestures = !deskOpen && settings.graphGestures && osStatus?.context == com.au12.graphti.core.OsMemory.CX_GRAPH,
+                            onGraphGesture = { dx, dy, scale -> app.emulator.graphGesture(dx, dy, scale, 0.0, 0.0) },
                         )
                         if (deskOpen) {
                             // While the desk is open the calculator only listens for a tap to come back.
@@ -292,12 +295,13 @@ private fun GraphtiScreen(app: GraphtiApp, activity: MainActivity) {
 
         if (menuOpen) {
             MenuSheet(
-                themes = app.themes.themes, settings = settings, machine = machine,
+                themes = app.themes.themes, settings = settings, machine = machine, osStatus = osStatus,
                 onDismiss = { menuOpen = false },
                 onImport = { menuOpen = false; pickRom() },
                 onReset = { menuOpen = false; deskOpen = false; app.resetCalculator() },
                 onDebugLogChange = { settings.setDebugLogOn(it); app.log.enabled = it },
                 onShareLog = activity::shareDebugLog,
+                onSmartSpeedChange = { settings.setSmartSpeedOn(it); app.emulator.smartSpeed = it },
             )
         }
     }

@@ -13,6 +13,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -28,6 +30,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.changedToDown
@@ -72,6 +75,10 @@ fun Faceplate(
     onLcdDoubleTap: () -> Unit,
     modifier: Modifier = Modifier,
     initiallyPressed: Set<String> = emptySet(),
+    /** When true, one or two fingers on the screen pan and zoom the graph. */
+    graphGestures: Boolean = false,
+    /** A finished pan/zoom, in screen pixels: the picture was scaled by `scale` about (0,0) then moved by (dx, dy). */
+    onGraphGesture: (dx: Double, dy: Double, scale: Double) -> Unit = { _, _, _ -> },
 ) {
     val context = LocalContext.current
     val view = LocalView.current
@@ -81,6 +88,9 @@ fun Faceplate(
     val typeface = remember { runCatching { Typeface.createFromAsset(context.assets, "fonts/BarlowCondensed-SemiBold.ttf") }.getOrDefault(Typeface.DEFAULT_BOLD) }
     val hapticsOn by rememberUpdatedState(haptics)
     val doubleTap by rememberUpdatedState(onLcdDoubleTap)
+    val gesturesOn by rememberUpdatedState(graphGestures)
+    val gestureDone by rememberUpdatedState(onGraphGesture)
+    var preview by remember { mutableStateOf<GraphPreview?>(null) }
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         val w = with(LocalDensity.current) { maxWidth.toPx() }
@@ -88,11 +98,30 @@ fun Faceplate(
         val fit = remember(theme, w, h) { fitTheme(theme, w, h) }
         val keys = remember(theme) { theme.keys.mapNotNull { k -> CalcKey.fromId(k.key)?.let { it to k } } }
         val lcdRect = remember(theme, fit) { fit.rect(theme.lcd.x, theme.lcd.y, theme.lcd.w, theme.lcd.h) }
+        val area = remember(theme, fit) { lcdArea(theme, fit) }
 
         Canvas(
             Modifier.fillMaxSize().pointerInput(theme, fit) {
                 val active = HashMap<PointerId, CalcKey>()
                 var lastLcdTap = 0L
+                // Fingers on the screen, for graph pan and zoom.
+                val screenFingers = HashMap<PointerId, Offset>()
+                var base = GraphPreview(1.0, 0.0, 0.0)       // committed part of the gesture
+                var startCentroid = Offset.Zero; var startSpan = 0f
+                var moved = false
+                fun centroid() = screenFingers.values.fold(Offset.Zero) { a, b -> a + b } / screenFingers.size.toFloat()
+                fun span(): Float { val v = screenFingers.values.toList(); return if (v.size < 2) 0f else (v[0] - v[1]).getDistance() }
+                fun current(): GraphPreview {
+                    if (screenFingers.isEmpty()) return base
+                    val c = centroid(); val sp = span()
+                    val sc = if (startSpan > 0f && sp > 0f) (sp / startSpan).toDouble() else 1.0
+                    // in screen-pixel units, with (0,0) at the top-left of the dot area
+                    val cx = ((startCentroid.x - area.left) / area.px).toDouble(); val cy = ((startCentroid.y - area.top) / area.px).toDouble()
+                    val dx = ((c.x - startCentroid.x) / area.px).toDouble(); val dy = ((c.y - startCentroid.y) / area.px).toDouble()
+                    // partial: p -> sc*p + (c - sc*c + d); total = partial after base
+                    return GraphPreview(sc * base.scale, sc * base.dx + (cx - sc * cx + dx), sc * base.dy + (cy - sc * cy + dy))
+                }
+                fun rebase() { base = current(); if (screenFingers.isNotEmpty()) { startCentroid = centroid(); startSpan = span() } }
                 try {
                     awaitPointerEventScope {
                         while (true) {
@@ -102,7 +131,10 @@ fun Faceplate(
                                 if (change.changedToDown()) {
                                     if (lcdRect.contains(pos)) {
                                         val now = change.uptimeMillis
-                                        if (now - lastLcdTap < 320) { lastLcdTap = 0; doubleTap() } else lastLcdTap = now
+                                        if (screenFingers.isEmpty()) { base = GraphPreview(1.0, 0.0, 0.0); moved = false }
+                                        rebase(); screenFingers[change.id] = pos; rebase()
+                                        if (screenFingers.size > 1) { moved = true; lastLcdTap = 0 }
+                                        else if (now - lastLcdTap < 320) { lastLcdTap = 0; doubleTap() } else lastLcdTap = now
                                     } else {
                                         val hit = keys.firstOrNull { (_, k) -> fit.rect(k.x, k.y, k.w, k.h).contains(pos) }
                                         if (hit != null) {
@@ -114,11 +146,24 @@ fun Faceplate(
                                     }
                                     change.consume()
                                 } else if (change.changedToUp()) {
+                                    if (screenFingers.containsKey(change.id)) {
+                                        screenFingers[change.id] = pos; rebase(); screenFingers.remove(change.id); rebase()
+                                        if (screenFingers.isEmpty()) {
+                                            val g = base
+                                            preview = null
+                                            if (gesturesOn && moved && (kotlin.math.abs(g.scale - 1.0) > 0.03 || kotlin.math.abs(g.dx) > 1.0 || kotlin.math.abs(g.dy) > 1.0))
+                                                gestureDone(g.dx, g.dy, g.scale)
+                                        }
+                                    }
                                     active.remove(change.id)?.let { key ->
                                         pressed.remove(key.id); letGo(key)
                                         if (hapticsOn) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_RELEASE)
                                     }
                                     change.consume()
+                                } else if (change.pressed && screenFingers.containsKey(change.id)) {
+                                    screenFingers[change.id] = pos
+                                    if (!moved && (pos - startCentroid).getDistance() > 10f * fit.scale) { moved = true; lastLcdTap = 0 }
+                                    if (gesturesOn && moved) { preview = current(); change.consume() }
                                 } else if (change.pressed) {
                                     // Sliding well off a key lets go of it; it never rolls onto a neighbour.
                                     val key = active[change.id]
@@ -142,8 +187,24 @@ fun Faceplate(
             drawFaceplate(theme, fit, typeface, pressed)
         }
 
-        LcdLayer(theme, fit, lcd, lcdStyle)
+        LcdLayer(theme, fit, lcd, lcdStyle, if (graphGestures) preview else null)
     }
+}
+
+/** A pan/zoom in progress: screen pixel p is drawn at scale*p + (dx, dy). */
+data class GraphPreview(val scale: Double, val dx: Double, val dy: Double)
+
+/** Where the 96 x 64 dots are drawn: top-left corner and size of one dot, in device pixels. */
+class LcdArea(val left: Float, val top: Float, val px: Float)
+
+fun lcdArea(theme: Theme, fit: Fit): LcdArea {
+    val l = theme.lcd
+    val s = fit.scale
+    val outer = fit.rect(l.x, l.y, l.w, l.h)
+    // Largest 3:2 dot area that fits inside the glass, on a whole number of device pixels per dot when possible.
+    var px = minOf((l.w - 2f * l.inset) * s / NativeCore.LCD_W, (l.h - 2f * l.inset) * s / NativeCore.LCD_H)
+    if (px >= 2f) px = kotlin.math.floor(px)
+    return LcdArea(outer.center.x - px * NativeCore.LCD_W / 2f, outer.center.y - px * NativeCore.LCD_H / 2f, px)
 }
 
 private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG)
@@ -239,7 +300,7 @@ private fun DrawScope.drawChevron(key: String, r: Rect, size: Float, stroke: Flo
 
 /** The live screen. Redraws only when the emulator reports a changed frame. */
 @Composable
-private fun LcdLayer(theme: Theme, fit: Fit, source: LcdSource, style: LcdStyle) {
+private fun LcdLayer(theme: Theme, fit: Fit, source: LcdSource, style: LcdStyle, preview: GraphPreview?) {
     val frame by source.frame.collectAsState()
     val buf = remember { ByteArray(NativeCore.LCD_W * NativeCore.LCD_H) }
     val argb = remember { IntArray(NativeCore.LCD_W * NativeCore.LCD_H) }
@@ -261,15 +322,12 @@ private fun LcdLayer(theme: Theme, fit: Fit, source: LcdSource, style: LcdStyle)
         if (backlit) drawRoundRect(Brush.radialGradient(listOf(Color(0xFFA9F0E4), Color(0xFF6FD0C1)), glass.center, glass.width * 0.75f), glass.topLeft, glass.size, glassRadius)
         else drawRoundRect(glassColor, glass.topLeft, glass.size, glassRadius)
 
-        // Largest 3:2 pixel area that fits inside the glass, on a whole number of device pixels per LCD pixel when possible.
-        val availW = l.w - 2f * l.inset
-        val availH = l.h - 2f * l.inset
-        var px = minOf(availW * s / NativeCore.LCD_W, availH * s / NativeCore.LCD_H)
-        if (px >= 2f) px = kotlin.math.floor(px)
+        val area = lcdArea(theme, fit)
+        val px = area.px
         val areaW = px * NativeCore.LCD_W
         val areaH = px * NativeCore.LCD_H
-        val left = outer.center.x - areaW / 2f
-        val top = outer.center.y - areaH / 2f
+        val left = area.left
+        val top = area.top
 
         source.copyLcd(buf)
         val rgb = pixelColor.toArgbInt() and 0x00FFFFFF
@@ -282,6 +340,15 @@ private fun LcdLayer(theme: Theme, fit: Fit, source: LcdSource, style: LcdStyle)
         bitmap.setPixels(argb, 0, NativeCore.LCD_W, 0, 0, NativeCore.LCD_W, NativeCore.LCD_H)
 
         val dstSize = IntSize(areaW.toInt(), areaH.toInt())
+        if (preview != null) {
+            // While a finger pans or zooms the graph, move the picture; the calculator redraws when it lifts.
+            clipRect(left, top, left + areaW, top + areaH) {
+                val sc = preview.scale.toFloat()
+                drawImage(image, dstOffset = IntOffset((left + preview.dx.toFloat() * px).toInt(), (top + preview.dy.toFloat() * px).toInt()),
+                    dstSize = IntSize((areaW * sc).toInt(), (areaH * sc).toInt()), filterQuality = FilterQuality.None)
+            }
+            return@Canvas
+        }
         if (!crisp) {
             // soft shadow of each dot on the backing, as on a reflective panel
             drawImage(image, dstOffset = IntOffset((left + px * 0.28f).toInt(), (top + px * 0.34f).toInt()), dstSize = dstSize, alpha = 0.2f, filterQuality = FilterQuality.None)

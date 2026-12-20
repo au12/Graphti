@@ -4,11 +4,19 @@
 
 _Updated 2026-12-20._
 
-- **Released:** v0.2.0, the desk.
+- **Released:** v0.3.0, graph gestures and smart speed.
 - **In progress:** nothing half done.
-- **Next step:** v0.3.0, touch the screen. Start with smart speed (simplest, no OS memory needed), then the
-  OS-memory layer: read the OS version from the ROM, find the home-screen and menu state, and build the
-  in-app self-test before any feature that depends on it.
+- **Next step:** v0.4.0, files and the guidebook. Start with sending calculator files (`.8xp`, `.8xl`, ...)
+  in from the share sheet: the core already has `gt_send_file`. Then exporting variables, then the
+  command guidebook (write every entry ourselves from the OS's behaviour; never copy TI's guidebook text).
+- **Needs a debug log from Adam's real calculator before building:** tap a menu row, tap an old entry, tap
+  the graph to place the cursor, and the tape as text. The OS addresses for those (menu state, home-screen
+  history, graph cursor) are not in the public documentation Graphti relies on, so they must be confirmed
+  on a real OS first. Settings → Calculator status shows what Graphti reads today; ask Adam to open it on
+  the home screen, the graph, a menu and the table and send the debug log (with Debug log switched on).
+- **OS addresses in use** (`core/OsMemory.kt`): cxCurApp 0x859A, the window block from 0x8F50, graphDraw
+  at IY+3 bit 0. Context values come from key codes (home 0x40, graph 0x44, mode 0x45); 0x45 is documented,
+  0x40 and 0x44 follow the same key-code table and are confirmed by the status readout on a real OS.
 - **Waiting on Adam:** which G icon (options sent in chat: 1 Drip, 2 Plotted, 3 Cursor; Drip recommended).
 - **Paper tape design note:** the tape prints the screen as a picture after each enter, not text. That works
   on every OS version and needs no OS memory. Copying a printout as text needs the OS-memory layer (v0.3.0).
@@ -20,6 +28,11 @@ _Updated 2026-12-20._
   fix first.
 
 ## Shipped
+
+### v0.3.0
+- Pan and zoom graphs with one and two fingers; the calculator's window follows.
+- Smart speed: up to 4x while the calculator is busy.
+- Calculator status readout in Settings (the in-app check for OS memory).
 
 ### v0.2.0
 - The desk, opened by double-tapping the screen.
@@ -40,12 +53,9 @@ _Updated 2026-12-20._
 
 ## Planned
 
-### v0.3.0: touch the screen
+### After a real-OS debug log: touch the screen
 - Tap a menu row to choose it, tap an old entry to reuse it, tap a graph to place the cursor.
 - Paper tape printouts as text: copy an answer, reuse an entry.
-- Pinch and drag graphs.
-- Smart speed: full speed while the calculator is busy, real speed otherwise.
-- In-app self-test for everything that reads the OS's memory.
 
 ### v0.4.0: files and the guidebook
 - Programs, lists and apps in and out as calculator files; a CSV shared into a list.

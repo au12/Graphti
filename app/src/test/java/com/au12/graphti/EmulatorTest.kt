@@ -156,6 +156,45 @@ class EmulatorTest {
         assertEquals("only enter prints", 1, prints.size)
     }
 
+    @Test fun smartSpeedRunsAheadWhileBusy() {
+        assertEquals(0, open(rom.path, powerOn = true))
+        // The demo program never halts, so to the emulator it is always busy.
+        fun measure(on: Boolean): Double {
+            emulator.smartSpeed = on
+            emulator.resume()
+            Thread.sleep(200)
+            val e0 = emulator.emulatedMicros; val t0 = System.nanoTime()
+            Thread.sleep(1000)
+            val ratio = (emulator.emulatedMicros - e0) / ((System.nanoTime() - t0) / 1000.0)
+            emulator.pause(); Thread.sleep(100)
+            return ratio
+        }
+        val real = measure(false)
+        val fast = measure(true)
+        assertTrue("real speed should be about 1x, was $real", real in 0.8..1.2)
+        assertTrue("smart speed should run well ahead, was $fast", fast > 2.5)
+    }
+
+    @Test fun windowRoundTripsThroughMemory() {
+        assertEquals(0, open(rom.path, powerOn = true))
+        val w = com.au12.graphti.core.GraphWindow(-6.5, 12.25, -3.0, 4.0)
+        val back = run {
+            com.au12.graphti.core.OsMemory.writeWindow(w)
+            com.au12.graphti.core.OsMemory.readWindow()
+        }
+        assertEquals(w, back)
+        assertEquals("graphDraw is set", 1, run { NativeCore.peek(com.au12.graphti.core.OsMemory.GRAPH_FLAGS) and 1 })
+    }
+
+    @Test fun graphGestureNeverTouchesTheDemo() {
+        assertEquals(0, open(rom.path, powerOn = true))
+        val before = run { NativeCore.peekBlock(com.au12.graphti.core.OsMemory.XMIN, 36)!!.toList() }
+        emulator.graphGesture(10.0, 0.0, 2.0, 0.0, 0.0)
+        Thread.sleep(200)
+        assertEquals(before, run { NativeCore.peekBlock(com.au12.graphti.core.OsMemory.XMIN, 36)!!.toList() })
+        assertNull("no OS status with the demo", emulator.osStatus.value)
+    }
+
     @Test fun savedStateComesBack() {
         assertEquals(0, open(rom.path, powerOn = true))
         emulator.resume()
