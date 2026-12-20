@@ -20,7 +20,7 @@ _Updated 2026-12-20._
 - **OS addresses in use** (`core/OsMemory.kt`): cxCurApp 0x859A, the window block from 0x8F50, graphDraw
   at IY+3 bit 0. Context values come from key codes (home 0x40, graph 0x44, mode 0x45); 0x45 is documented,
   0x40 and 0x44 follow the same key-code table and are confirmed by the status readout on a real OS.
-- **Waiting on Adam:** which G icon (options sent in chat: 1 Drip, 2 Plotted, 3 Cursor; Drip recommended).
+- **Icon:** a G of LCD dots in the first quadrant of calculator-style axes (Adam chose the dot G, without the drip, with axes added).
 - **Paper tape design note:** the tape prints the screen as a picture after each enter, not text. That works
   on every OS version and needs no OS memory. Copying a printout as text needs the OS-memory layer (v0.3.0).
 - **CI:** the first release run passed end to end and published `Graphti-0.1.0.apk`. It was signed with a

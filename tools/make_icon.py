@@ -1,76 +1,68 @@
 #!/usr/bin/env python3
-"""Draws Graphti's icon: a parabola made of LCD dots with an amber paint drip at its
-vertex (graph + graffiti). Writes icon.svg and icon.png at the repo root and the
-Android adaptive-icon drawables. Run from the repo root:  python3 tools/make_icon.py
+"""Draws Graphti's icon: a G made of LCD dots sitting in the first quadrant of graph
+axes drawn the way the calculator draws them (one-dot lines with tick marks).
+Writes icon.svg and icon.png at the repo root and the Android adaptive-icon drawables.
+Run from the repo root:  python3 tools/make_icon.py
 """
 import pathlib
 from PIL import Image, ImageDraw
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-GLASS, DOT, AMBER, BODY = "#B7C2A8", "#1F251B", "#D9962F", "#2A2E35"
+GLASS, DOT = "#B7C2A8", "#1F251B"
+S, PX, CELL = 512, 16, 36                # artwork size, axis dot pitch, G dot pitch
+G = [".#####.", "##...##", "##.....", "##.....", "##..###", "##...##", "##...##", ".#####."]
+AX, AY = 8, 25                           # y-axis column and x-axis row, in axis dots
 
-# 9 x 9 dot grid: an upward parabola, columns joined so the curve is unbroken
-cells = set()
-height = [round((c - 4) ** 2 / 2) for c in range(9)]            # 8 4 2 0 0 0 2 4 8
-row = [8 - h for h in height]
-for c in range(9):
-    cells.add((c, row[c]))
-    if c < 8:
-        a, b = sorted((row[c], row[c + 1]))
-        for r in range(a + 1, b): cells.add((c if row[c] < row[c + 1] else c + 1, r))
-cells -= {(3, 8), (5, 8)}                                        # keep the vertex a single dot wide
-cells |= {(3, 7), (5, 7)}
+def squares():
+    """Every dot as (x, y, size) in a 512 x 512 space, the gap already taken off."""
+    n = S // PX
+    pts = set()
+    for i in range(3, n - 3):
+        pts |= {(i, AY), (AX, i)}
+        if (i - AX) % 4 == 0 and i != AX: pts |= {(i, AY - 1), (i, AY + 1)}
+        if (i - AY) % 4 == 0 and i != AY: pts |= {(AX - 1, i), (AX + 1, i)}
+    out = [(c * PX + PX * .09, r * PX + PX * .09, PX * .82) for c, r in sorted(pts)]
+    left, right = (AX + 2) * PX, (n - 3) * PX          # the first quadrant
+    top, bottom = 3 * PX, (AY - 1) * PX
+    gx = (left + right - 7 * CELL) / 2
+    gy = (top + bottom - 8 * CELL) / 2
+    out += [(gx + c * CELL + CELL * .07, gy + r * CELL + CELL * .07, CELL * .86)
+            for r, line in enumerate(G) for c, ch in enumerate(line) if ch == "#"]
+    return out
 
-def layout(size, margin):
-    """Grid origin and cell size for a square icon of `size` with `margin` clear space."""
-    cell = (size - 2 * margin) / 11.0                            # 9 columns plus a column of air each side
-    return margin + cell, margin + cell * 0.2, cell
+def placed(size, margin):
+    k = (size - 2 * margin) / S
+    return [(margin + x * k, margin + y * k, s * k) for x, y, s in squares()]
 
-def shapes(size, margin):
-    ox, oy, cell = layout(size, margin)
-    dots = [(ox + c * cell + cell * .07, oy + r * cell + cell * .07, cell * .86) for c, r in sorted(cells)]
-    vx = ox + 4 * cell
-    drip = (vx + cell * .07, oy + 8 * cell + cell * .07, cell * .86, cell * 2.0)   # x, y, w, h, rounded bottom
-    return dots, drip
-
-def svg(size=512, margin=64, background=True):
-    dots, drip = shapes(size, margin)
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" width="{size}" height="{size}">']
-    if background: out.append(f'<rect width="{size}" height="{size}" rx="{size * .22:.1f}" fill="{GLASS}"/>')
-    x, y, w, h = drip
-    out.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" rx="{w / 2:.2f}" fill="{AMBER}"/>')
-    for x, y, s in dots: out.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{s:.2f}" height="{s:.2f}" fill="{DOT}"/>')
-    out.append('</svg>')
+def svg(size=512):
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" width="{size}" height="{size}">',
+           f'<rect width="{size}" height="{size}" rx="{size * .22:.1f}" fill="{GLASS}"/>']
+    for x, y, s in placed(size, 0): out.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{s:.2f}" height="{s:.2f}" fill="{DOT}"/>')
+    out.append("</svg>")
     return "\n".join(out) + "\n"
 
-def png(path, size=512, margin=64):
-    scale = 4
-    im = Image.new("RGBA", (size * scale, size * scale), (0, 0, 0, 0))
+def png(path, size=512):
+    sc = 4
+    im = Image.new("RGBA", (size * sc, size * sc), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle([0, 0, size * scale - 1, size * scale - 1], radius=int(size * .22 * scale), fill=GLASS)
-    dots, drip = shapes(size, margin)
-    x, y, w, h = [v * scale for v in drip]
-    d.rounded_rectangle([x, y, x + w, y + h], radius=w / 2, fill=AMBER)
-    for x, y, s in dots: d.rectangle([x * scale, y * scale, (x + s) * scale, (y + s) * scale], fill=DOT)
+    d.rounded_rectangle([0, 0, size * sc - 1, size * sc - 1], radius=int(size * .22 * sc), fill=GLASS)
+    for x, y, s in placed(size, 0): d.rectangle([x * sc, y * sc, (x + s) * sc, (y + s) * sc], fill=DOT)
     im.resize((size, size), Image.LANCZOS).save(path)
 
-def vector(color_dot, color_drip):
-    # adaptive icon foreground: 108 x 108 with the artwork inside the 66 unit safe zone
-    dots, drip = shapes(108, 24)
+def vector(color):
+    # adaptive icon foreground: 108 x 108, the artwork inside the 66 unit safe zone
     out = ['<?xml version="1.0" encoding="utf-8"?>',
            '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">']
-    x, y, w, h = drip; r = w / 2
-    out.append(f'    <path android:fillColor="{color_drip}" android:pathData="M{x:.2f},{y:.2f}h{w:.2f}v{h - r:.2f}a{r:.2f},{r:.2f} 0 0 1 -{w:.2f},0z"/>')
-    d = "".join(f"M{x:.2f},{y:.2f}h{s:.2f}v{s:.2f}h-{s:.2f}z" for x, y, s in dots)
-    out.append(f'    <path android:fillColor="{color_dot}" android:pathData="{d}"/>')
-    out.append('</vector>')
+    d = "".join(f"M{x:.2f},{y:.2f}h{s:.2f}v{s:.2f}h-{s:.2f}z" for x, y, s in placed(108, 21))
+    out.append(f'    <path android:fillColor="{color}" android:pathData="{d}"/>')
+    out.append("</vector>")
     return "\n".join(out) + "\n"
 
 (ROOT / "icon.svg").write_text(svg())
 png(ROOT / "icon.png")
 res = ROOT / "app/src/main/res"
-(res / "drawable/ic_launcher_foreground.xml").write_text(vector(DOT, AMBER))
-(res / "drawable/ic_launcher_monochrome.xml").write_text(vector("#FFFFFF", "#FFFFFF"))
+(res / "drawable/ic_launcher_foreground.xml").write_text(vector(DOT))
+(res / "drawable/ic_launcher_monochrome.xml").write_text(vector("#FFFFFF"))
 adaptive = '''<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/icon_background" />
