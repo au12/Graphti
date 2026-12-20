@@ -9,6 +9,9 @@
 #include "var.h"
 #include "exportvar.h"
 #include "graphti_core.h"
+
+// The vendored core depends on plain char being signed (it is on x86, not on ARM). See core/CMakeLists.txt.
+static_assert(static_cast<char>(-1) < 0, "build the Graphti core with -fsigned-char");
 #include "demo_rom.h"
 
 static LPCALC g_calc = NULL;

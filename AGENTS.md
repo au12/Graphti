@@ -11,6 +11,9 @@ Adam's own calculator is a TI-84 Plus; that is the model to get right first.
 - **Engine.** The vendored Wabbitemu core (MIT) under `core/third_party/wabbitemu`, reached only through
   `core/src/graphti_core.h`. Do not rewrite calculator behaviour; add features as a layer that presses keys
   and reads or writes the emulated memory.
+- **Signed char.** The core is built with `-fsigned-char` (Wabbitemu assumes x86's signed char; on ARM the
+  emulated CPU breaks and the screen stays blank). `graphti_core.cpp` has a static_assert, and the release
+  checks run the core tests a second time with `-funsigned-char` in the flags to prove the override holds.
 - **Faceplates are themes.** Everything around the screen is drawn from a theme JSON file
   (`docs/themes.md`). Built-ins come from `tools/make_themes.py`. The default is "Classic five" with the
   full-size screen.

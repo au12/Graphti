@@ -68,6 +68,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import com.au12.graphti.core.NativeCore
 import androidx.compose.material3.Text
 
 class MainActivity : ComponentActivity() {
@@ -161,12 +162,25 @@ class MainActivity : ComponentActivity() {
     }
 
     fun shareDebugLog() {
+        // What the screen shows right now, read on the emulator thread: a blank screen shows up here.
+        app.emulator.post {
+            val screen = if (!NativeCore.isOpen()) "no calculator" else {
+                val px = ByteArray(96 * 64)
+                val on = NativeCore.lcdMono(px)
+                "${if (on) "on" else "off"}, ${px.count { it.toInt() != 0 }} dots lit, contrast ${NativeCore.lcdContrast()}, CPU ${if (NativeCore.isIdle()) "idle" else "busy"}"
+            }
+            runOnUiThread { shareDebugLog(screen) }
+        }
+    }
+
+    private fun shareDebugLog(screen: String) {
         val m = app.emulator.machine.value
         val text = buildString {
             appendLine("Graphti ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
             appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
             appendLine("Calculator: ${m?.model ?: "none"}, OS ${m?.osVersion ?: "-"}, demo=${m?.demo ?: false}")
             appendLine("Theme: ${app.settings.themeId}, screen: ${app.settings.lcdStyle}, haptics: ${app.settings.haptics}")
+            appendLine("Screen: $screen")
             appendLine("Desk: ${app.tape.all().size} printouts, ${app.notes.list().size} notes, ${app.rewind.list().size} rewind points")
             appendLine("----")
             append(app.log.dump())

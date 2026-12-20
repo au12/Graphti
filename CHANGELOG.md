@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.7.1 — 2026-12-20
+
+Fixes the blank screen on phones. Every earlier build was affected on every Android phone.
+
+### Fixed
+- **Blank screen on phones.** The emulator core was written for PCs, where C's plain `char` is signed. On phones (ARM) it is unsigned, and the emulated processor misbehaved: the calculator never drew anything and never settled. The core is now always built with signed `char`, the build refuses to compile without it, and the release checks run the core's tests again under ARM's rule.
+- **The broken state isn't brought back.** Updating discards the calculator's auto-saved state and rewind points once, because they were saved by the broken build, and starts the calculator fresh from your ROM. Your paper tape, faceplates and settings stay. Sticky notes saved on a phone before this version won't open properly; delete them.
+
+### Changed
+- **The debug log says what the screen shows**: on or off, how many dots are lit, the contrast, and whether the calculator's processor is idle.
+
 ## v0.7.0 — 2026-12-20
 
 Graphti works with TalkBack, and explains itself the first time you open it.

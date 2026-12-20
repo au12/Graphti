@@ -4,9 +4,11 @@
 
 _Updated 2026-12-20._
 
-- **Released:** v0.7.0, TalkBack and first-run tips. Everything buildable without Adam is done.
+- **Released:** v0.7.1, fixes the blank screen on phones (signed char). Adam's first real-phone test
+  (Galaxy S24 Ultra, TI-84 Plus OS 2.55MP) found it; his ROM booted and computed 2+3 on the core built
+  with ARM's char rule after the fix. Waiting on his next try.
 - **In progress:** nothing half done.
-- **Next step: waiting on Adam.** (1) He installs the latest APK, imports his TI-84 Plus ROM and reports
+- **Next step: waiting on Adam.** (1) He installs v0.7.1, imports his TI-84 Plus ROM and reports
   what's wrong; fix those as 0.x patches. (2) He sends a debug log after opening Settings on the home screen,
   a graph, a menu and the table; use it to confirm the context values and build the touch-the-screen items.
   (3) He adds the four `ANDROID_KEYSTORE_*`/`ANDROID_KEY_*` secrets so builds update in place. v1.0.0 follows

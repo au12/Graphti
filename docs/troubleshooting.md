@@ -2,6 +2,8 @@
 
 ## The screen is blank after importing a ROM
 
+Versions before 0.7.1 showed a blank screen on every phone. Update first.
+
 A fresh ROM starts switched off and Graphti presses `on` for you. If the screen stays blank, press `on`.
 If it is still blank, double-tap where the screen is, open Settings, choose "Reset the calculator", and
 send the debug log if that does not help.

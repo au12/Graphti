@@ -48,6 +48,10 @@ jobs:
           cmake -S core -B "$RUNNER_TEMP/core" -DCMAKE_BUILD_TYPE=Release
           cmake --build "$RUNNER_TEMP/core" -j 4
           "$RUNNER_TEMP/core/core_tests" "$RUNNER_TEMP"
+          # again with ARM's unsigned plain char, which once left the screen blank on phones
+          cmake -S core -B "$RUNNER_TEMP/core-arm-char" -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS=-funsigned-char -DCMAKE_CXX_FLAGS=-funsigned-char
+          cmake --build "$RUNNER_TEMP/core-arm-char" -j 4
+          "$RUNNER_TEMP/core-arm-char/core_tests" "$RUNNER_TEMP"
       - name: Generated files are current
         run: |
           python3 core/demo-rom/make_demo_rom.py > "$RUNNER_TEMP/demo_rom.h"

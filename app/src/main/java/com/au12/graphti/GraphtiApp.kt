@@ -39,6 +39,15 @@ class GraphtiApp : Application() {
         themes = ThemeStore(this)
         emulator = Emulator(log)
         emulator.smartSpeed = settings.smartSpeed
+        if (settings.stateFormat < STATE_FORMAT) {
+            // Up to 0.7.0 the core was built with ARM's unsigned char, which broke the emulated CPU on
+            // phones. A state saved by that build would bring the blank screen back, so start fresh once.
+            val hadState = store.autoState.exists()
+            store.autoState.delete()
+            File(cacheDir, "rewind").deleteRecursively()
+            if (hadState) log.note("Discarded the saved state and rewind points from before 0.7.1")
+            settings.setStateFormatTo(STATE_FORMAT)
+        }
         tape = TapeStore(File(filesDir, "tape.bin"))
         notes = StateShelf(File(filesDir, "notes"))
         rewind = StateShelf(File(cacheDir, "rewind"), capacity = REWIND_POINTS)
@@ -126,5 +135,8 @@ class GraphtiApp : Application() {
         return ScreenShot.fromPixels(px)
     }
 
-    companion object { const val REWIND_POINTS = 20 }
+    companion object {
+        const val REWIND_POINTS = 20
+        const val STATE_FORMAT = 2
+    }
 }

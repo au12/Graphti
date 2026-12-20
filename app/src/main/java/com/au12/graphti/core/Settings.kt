@@ -19,6 +19,9 @@ class Settings(context: Context) {
     var smartSpeed by mutableStateOf(prefs.getBoolean("smartSpeed", true)); private set
     var graphGestures by mutableStateOf(prefs.getBoolean("graphGestures", true)); private set
     var tipsSeen by mutableStateOf(prefs.getBoolean("tipsSeen", false)); private set
+    /** Bumped when saved calculator states from older versions can't be trusted. */
+    val stateFormat get() = prefs.getInt("stateFormat", 1)
+    fun setStateFormatTo(v: Int) { prefs.edit().putInt("stateFormat", v).apply() }
     var oneHanded by mutableStateOf(runCatching { com.au12.graphti.theme.OneHanded.valueOf(prefs.getString("oneHanded", "") ?: "") }.getOrDefault(com.au12.graphti.theme.OneHanded.OFF)); private set
 
     fun setTheme(id: String) { themeId = id; prefs.edit().putString("theme", id).apply() }

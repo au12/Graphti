@@ -21,6 +21,10 @@ if(ANDROID)
 else()
 	target_compile_definitions(graphti_core PRIVATE _LINUX GRAPHTI)
 endif()
+# Wabbitemu was written for x86, where plain `char` is signed. On ARM (every Android phone) it is
+# unsigned, and the emulated CPU then misbehaves: the screen stays blank and the OS never settles.
+# Force signed char everywhere; graphti_core.cpp refuses to build without it.
+target_compile_options(graphti_core PRIVATE -fsigned-char)
 # The vendored code predates current compilers: silence its warnings and allow its narrowing initialisers.
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
 	target_compile_options(graphti_core PRIVATE -w -Wno-c++11-narrowing -Wno-error=narrowing)
