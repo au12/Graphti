@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.6.0 — 2026-12-20
+
+Graphti turns with your phone and uses a tablet's space.
+
+### Added
+- **Landscape.** Turn the phone on its side and the faceplate splits like a game controller: the screen in the middle, the upper key rows on the left, the number pad on the right. Works for every faceplate, including ones you made, with nothing extra to set up.
+- **Tablets.** On a large screen held sideways, the full faceplate sits on the left and the desk stays open beside it. Double-tap the screen for Settings.
+- **One-handed mode.** Settings → One-handed moves the keys toward your left or right thumb and down to the bottom of the screen. Upright only.
+
+### Changed
+- **The app is no longer locked upright.** It follows your phone's rotation setting. Turning it doesn't restart anything.
+
 ## v0.5.0 — 2026-12-20
 
 Make the faceplate yours: edit any layout on the phone, and share faceplates as files.

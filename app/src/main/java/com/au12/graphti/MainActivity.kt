@@ -210,7 +210,6 @@ internal val GraphtiColors = darkColorScheme(
 )
 
 /** How far the calculator slides down when the desk opens, as a share of the screen height. */
-private const val DESK_SHARE = 0.62f
 
 @Composable
 private fun GraphtiScreen(app: GraphtiApp, activity: MainActivity) {
@@ -359,46 +358,34 @@ private fun GraphtiScreen(app: GraphtiApp, activity: MainActivity) {
                     Welcome(onImport = pickRom, onDemo = { settings.setDemo(true); app.resetCalculator() })
                 }
             } else {
-                BoxWithConstraints(Modifier.fillMaxSize()) {
-                    val slide by animateFloatAsState(if (deskOpen) 1f else 0f, tween(320), label = "desk")
-                    val travel = constraints.maxHeight * DESK_SHARE
-                    if (slide > 0f) {
-                        Box(Modifier.fillMaxWidth().fillMaxHeight(DESK_SHARE).windowInsetsPadding(WindowInsets.safeDrawing)) {
-                            Desk(
-                                tape = tape, notes = notes, rewindCount = rewinds.size, typing = typing,
-                                onTapeEntry = { dialog = DeskDialog.Printout(it) },
-                                onClearTape = { dialog = DeskDialog.ClearTape },
-                                onNote = { dialog = DeskDialog.Note(it) },
-                                onAddNote = { dialog = DeskDialog.AddNote },
-                                onType = { dialog = DeskDialog.Type },
-                                onRewind = { dialog = DeskDialog.Rewind },
-                                onSettings = { menuOpen = true },
-                                onGuide = { dialog = DeskDialog.Guide },
-                                onFiles = { dialog = DeskDialog.Files; refreshVars() },
-                            )
-                        }
-                    }
-                    Box(
-                        Modifier.fillMaxSize().graphicsLayer { translationY = travel * slide }
-                            .background(Brush.verticalGradient(listOf(parseColor(theme.body.top), parseColor(theme.body.bottom))))
-                            .windowInsetsPadding(WindowInsets.safeDrawing)
-                    ) {
+                com.au12.graphti.ui.CalculatorLayout(theme, settings.oneHanded, deskOpen, onCloseDesk = { deskOpen = false },
+                    desk = {
+                        Desk(
+                            tape = tape, notes = notes, rewindCount = rewinds.size, typing = typing,
+                            onTapeEntry = { dialog = DeskDialog.Printout(it) },
+                            onClearTape = { dialog = DeskDialog.ClearTape },
+                            onNote = { dialog = DeskDialog.Note(it) },
+                            onAddNote = { dialog = DeskDialog.AddNote },
+                            onType = { dialog = DeskDialog.Type },
+                            onRewind = { dialog = DeskDialog.Rewind },
+                            onSettings = { menuOpen = true },
+                            onGuide = { dialog = DeskDialog.Guide },
+                            onFiles = { dialog = DeskDialog.Files; refreshVars() },
+                        )
+                    },
+                    faceplate = { slot ->
+                        val docked = slot.mode == com.au12.graphti.theme.LayoutMode.DOCKED
+                        androidx.compose.runtime.LaunchedEffect(docked) { if (docked) deskOpen = false }
                         Faceplate(
-                            theme, app.emulator, settings.lcdStyle, settings.haptics,
+                            slot.theme, app.emulator, settings.lcdStyle, settings.haptics,
                             onPress = app.emulator::press, onRelease = app.emulator::release,
-                            onLcdDoubleTap = { deskOpen = !deskOpen },
+                            // with the desk docked beside the calculator, double-tap opens the menu instead
+                            onLcdDoubleTap = { if (docked) menuOpen = true else deskOpen = !deskOpen },
+                            modifier = slot.modifier, biasX = slot.biasX, biasY = slot.biasY,
                             graphGestures = !deskOpen && settings.graphGestures && osStatus?.context == com.au12.graphti.core.OsMemory.CX_GRAPH,
                             onGraphGesture = { dx, dy, scale -> app.emulator.graphGesture(dx, dy, scale, 0.0, 0.0) },
                         )
-                        if (deskOpen) {
-                            // While the desk is open the calculator only listens for a tap to come back.
-                            Box(
-                                Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null) { deskOpen = false }
-                                    .semantics { contentDescription = "Back to the calculator" }
-                            )
-                        }
-                    }
-                }
+                    })
             }
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing))
         }

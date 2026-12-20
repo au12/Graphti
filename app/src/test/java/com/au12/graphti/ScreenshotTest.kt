@@ -105,6 +105,30 @@ class ScreenshotTest {
         return ScreenShot.fromPixels(px)
     }
 
+    private fun classic() = ThemeJson.decode(ApplicationProvider.getApplicationContext<android.app.Application>().assets
+        .open("themes/classic-five.json").bufferedReader().use { it.readText() })
+
+    private fun layoutShot(name: String, oneHanded: com.au12.graphti.theme.OneHanded = com.au12.graphti.theme.OneHanded.OFF) {
+        val theme = classic()
+        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("America/New_York"))
+        val now = 1_766_249_160_000L
+        val tape = listOf("3^4" to "81", "48/.75" to "64", "15*1.0825" to "16.2375")
+            .mapIndexed { i, l -> TapeEntry(now - (3 - i) * 60_000L, printout(listOf(l))) }
+        val notes = listOf(SavedCalc("a", "Stats HW", now - 3_600_000L, 0, null, File("a")))
+        captureRoboImage(File(out, "$name.png").path) {
+            com.au12.graphti.ui.CalculatorLayout(theme, oneHanded, deskOpen = false, onCloseDesk = {},
+                desk = { Desk(tape, notes, rewindCount = 3, typing = false, onTapeEntry = {}, onClearTape = {}, onNote = {}, onAddNote = {}, onType = {}, onRewind = {}, onSettings = {}) },
+                faceplate = { slot ->
+                    Faceplate(slot.theme, DemoScreen(), LcdStyle.REFLECTIVE, haptics = false, onPress = {}, onRelease = {}, onLcdDoubleTap = {},
+                        modifier = slot.modifier, biasX = slot.biasX, biasY = slot.biasY)
+                })
+        }
+    }
+
+    @Test @Config(qualifiers = "w892dp-h412dp-xhdpi") fun landscape() = layoutShot("mobile-landscape")
+    @Test @Config(qualifiers = "w1280dp-h800dp-mdpi") fun tablet() = layoutShot("tablet-docked")
+    @Test fun oneHanded() = layoutShot("mobile-one-handed", com.au12.graphti.theme.OneHanded.RIGHT)
+
     @Test fun editor() {
         val assets = ApplicationProvider.getApplicationContext<android.app.Application>().assets
         val theme = ThemeJson.decode(assets.open("themes/classic-five.json").bufferedReader().use { it.readText() })

@@ -19,6 +19,20 @@ The keypad is drawn from a theme file. Three are built in, and you switch betwee
 
 Every key shows three things: its own function, its `2nd` function (amber) and its `alpha` character (teal).
 
+### Landscape, tablets and one hand
+
+- **Landscape.** Turn the phone on its side and the faceplate is rearranged: the screen in the middle, the
+  upper key rows (`y=` down to `sin`) on the left and the rest, with the number pad, on the right. Graphti works
+  this out from the faceplate itself, so faceplates you make or import get it too. Double-tap the screen for
+  the desk, as upright.
+- **Tablets.** When the window is wide and at least 600 dp tall (a tablet on its side, or a phone in a large
+  window), the full faceplate sits on the left and the desk stays open on the right. Double-tap the screen to
+  open Settings.
+- **One-handed.** Settings → One-handed → Left or Right makes the faceplate 84% of the screen's width, moves it
+  toward that side and down to the bottom. It applies only while the phone is upright.
+
+Graphti follows the phone's own rotation setting. Turn auto-rotate off to keep it upright.
+
 ### Your own faceplates
 
 Under Faceplate in the menu:

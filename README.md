@@ -13,6 +13,7 @@ draws a faceplate made for thumbs, and it is growing the things a phone can do t
 
 - **Runs the real calculator.** Load a ROM made from your own calculator and it boots, pixel for pixel.
 - **Faceplates as themes.** Three layouts are built in. Every key shows its main, `2nd` and `alpha` function.
+- **Any way you hold it.** Landscape splits the keys either side of the screen, tablets keep the desk open beside the faceplate, and a one-handed mode moves the keys toward your thumb.
 - **Make your own faceplate.** Drag keys around, resize them, relabel and recolour them, and share the result as a file.
 - **A screen that looks like a screen.** Crisp, reflective (dot grid and soft shadow) or backlit.
 - **Made for touch.** Multi-touch keys, haptic clicks, and quick taps are never missed. Drag and pinch graphs.
@@ -37,6 +38,10 @@ part you touch.
 | Classic five | The desk | Menu row | Big pad | Editor |
 |---|---|---|---|---|
 | <img src="docs/screenshots/mobile-classic-five.png" width="160" alt="Classic five faceplate"> | <img src="docs/screenshots/mobile-desk.png" width="160" alt="The desk with paper tape and sticky notes"> | <img src="docs/screenshots/mobile-menu-row.png" width="160" alt="Menu row faceplate"> | <img src="docs/screenshots/mobile-big-pad.png" width="160" alt="Big pad faceplate"> | <img src="docs/screenshots/mobile-editor.png" width="160" alt="The faceplate editor with a key selected"> |
+
+| Landscape | Tablet |
+|---|---|
+| <img src="docs/screenshots/mobile-landscape.png" width="420" alt="Landscape: keys either side of the screen"> | <img src="docs/screenshots/tablet-docked.png" width="420" alt="Tablet: faceplate with the desk open beside it"> |
 
 The screens and printouts in these pictures are made up by the test suite, not calculator software.
 

@@ -55,9 +55,9 @@ class Fit(val scale: Float, val dx: Float, val dy: Float) {
     fun rect(x: Float, y: Float, w: Float, h: Float) = Rect(dx + x * scale, dy + y * scale, dx + (x + w) * scale, dy + (y + h) * scale)
 }
 
-fun fitTheme(theme: Theme, width: Float, height: Float): Fit {
+fun fitTheme(theme: Theme, width: Float, height: Float, biasX: Float = 0.5f, biasY: Float = 0.5f): Fit {
     val scale = minOf(width / theme.width, height / theme.height)
-    return Fit(scale, (width - theme.width * scale) / 2f, (height - theme.height * scale) / 2f)
+    return Fit(scale, (width - theme.width * scale) * biasX, (height - theme.height * scale) * biasY)
 }
 
 /**
@@ -79,6 +79,9 @@ fun Faceplate(
     graphGestures: Boolean = false,
     /** A finished pan/zoom, in screen pixels: the picture was scaled by `scale` about (0,0) then moved by (dx, dy). */
     onGraphGesture: (dx: Double, dy: Double, scale: Double) -> Unit = { _, _, _ -> },
+    /** Where the faceplate sits when it doesn't fill the space: 0 = left/top, 0.5 = centred, 1 = right/bottom. */
+    biasX: Float = 0.5f,
+    biasY: Float = 0.5f,
 ) {
     val context = LocalContext.current
     val view = LocalView.current
@@ -95,7 +98,7 @@ fun Faceplate(
     BoxWithConstraints(modifier.fillMaxSize()) {
         val w = with(LocalDensity.current) { maxWidth.toPx() }
         val h = with(LocalDensity.current) { maxHeight.toPx() }
-        val fit = remember(theme, w, h) { fitTheme(theme, w, h) }
+        val fit = remember(theme, w, h, biasX, biasY) { fitTheme(theme, w, h, biasX, biasY) }
         val keys = remember(theme) { theme.keys.mapNotNull { k -> CalcKey.fromId(k.key)?.let { it to k } } }
         val lcdRect = remember(theme, fit) { fit.rect(theme.lcd.x, theme.lcd.y, theme.lcd.w, theme.lcd.h) }
         val area = remember(theme, fit) { lcdArea(theme, fit) }

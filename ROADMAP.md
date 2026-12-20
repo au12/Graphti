@@ -4,12 +4,16 @@
 
 _Updated 2026-12-20._
 
-- **Released:** v0.5.0, your own faceplates (editor, import, export).
+- **Released:** v0.6.0, landscape, tablet (docked desk) and one-handed layouts.
 - **In progress:** nothing half done.
-- **Next step:** v1.0.0 groundwork: landscape layout first (the faceplate beside the desk, or a wide theme
-  chosen automatically), then tablet and a one-handed mode (faceplate scaled toward one side). Theme JSON
-  could gain an optional landscape variant. Then polish and complete docs. v1.0.0 itself waits for Adam to
-  try a build on his phone with his ROM; the touch-the-screen items wait for his debug log.
+- **Next step:** polish toward v1.0.0, as 0.x releases: an accessibility pass (TalkBack labels for keys
+  from their legends, larger text in dialogs), a first-run tour of double-tap and the desk, and a docs
+  read-through. v1.0.0 itself waits for Adam to try a build on his phone with his ROM; the touch-the-screen
+  items wait for his debug log.
+- **Layouts (v0.6.0):** `theme/Layouts.kt` derives the landscape layout from any portrait theme (cuts the
+  keypad at the row gap that splits it most evenly; screen in the middle). `LayoutMode.of` picks portrait,
+  landscape, or docked (window at least 600 dp tall with 360 dp beside the faceplate). If Adam wants a
+  hand-made landscape layout for a theme, add an optional `landscape` block to the theme format.
 - **Editor ideas not built:** adding plates (the shapes behind keys), editing key radius and text size,
   and pinch to zoom the editor canvas. Add if Adam asks.
 - **Tape as text idea:** the core has `GetRealAns` (interface/state.c), which reads Ans through the variable
@@ -34,6 +38,9 @@ _Updated 2026-12-20._
   fix first.
 
 ## Shipped
+
+### v0.6.0
+- Landscape layout derived from every faceplate; tablet layout with the desk docked; one-handed mode.
 
 ### v0.5.0
 - Faceplate editor: move, resize, labels, legend placement, styles, colours, snap, undo, overlap warnings.
@@ -75,7 +82,6 @@ _Updated 2026-12-20._
 - Paper tape printouts as text: copy an answer, reuse an entry.
 
 ### v1.0.0
-- Landscape, tablet and one-handed layouts.
 - Polish from real use, complete docs.
 
 ## Ideas

@@ -109,6 +109,12 @@ fun MenuSheet(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (s in LcdStyle.entries) FilterChip(selected = settings.lcdStyle == s, onClick = { settings.setLcd(s) }, label = { Text(s.label) })
             }
+            Section("One-handed")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (m in com.au12.graphti.theme.OneHanded.entries) FilterChip(selected = settings.oneHanded == m, onClick = { settings.setOneHandedMode(m) }, label = { Text(m.label) })
+            }
+            Text("Makes the keys a little smaller and moves them toward one thumb. Upright only.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))
             SwitchRow("Key haptics", settings.haptics) { settings.setHapticsOn(it) }
             SwitchRow("Smart speed", settings.smartSpeed, onSmartSpeedChange)
