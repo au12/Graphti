@@ -46,6 +46,13 @@ jobs:
           mkdir -p out
           cp app/build/outputs/apk/release/app-release.apk "out/Graphti-${{ steps.v.outputs.version }}.apk"
           ls -l out
+      - name: Signed with Graphti's own key
+        # Any other key could never update the copies people have installed.
+        if: env.ANDROID_KEYSTORE_BASE64 != ''
+        run: |
+          signer="$("$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner" verify --print-certs out/*.apk)"
+          echo "$signer"
+          echo "$signer" | grep -q "certificate SHA-256 digest: 11edfd7210c060c383379d37050240e30641d1138685ab32882062fd4065b3ed"
       - uses: actions/upload-artifact@v4
         with:
           name: Graphti-android

@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.7.3 — 2026-12-25
+
+Graphti now updates in place. The app itself is the same as v0.7.2.
+
+### Changed
+- **Updates install over the old version.** Releases are signed with Graphti's own key from here on, so your ROM, notes, paper tape and faceplates stay put when you update.
+- **One last uninstall.** Android won't install this over v0.7.2 or earlier, because each of those was signed with a different throwaway key. Uninstall the old version first, then import your ROM again.
+
 ## v0.7.2 — 2026-12-25
 
 Dragging and pinching a graph works properly now, on any screen: the point you touch stays under your finger.

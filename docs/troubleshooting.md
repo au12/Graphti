@@ -34,6 +34,11 @@ right. Turn auto-rotate off in Android's quick settings to keep the upright face
 The calculator's 96 dots rarely divide evenly into a phone's pixels, so some columns are one pixel wider than
 their neighbours. On a small or low-density display you may notice it. Try the Crisp screen style in the menu.
 
+## Android won't install an update
+
+Versions up to 0.7.2 were each signed with a different key, so Android won't replace one with a newer version. Uninstall
+it, install the newest, and import your ROM again. From 0.7.3 on, updates install over each other.
+
 ## Sending a debug log
 
 1. Double-tap the screen, open Settings and switch on "Debug log". (On a tablet held sideways, double-tap
