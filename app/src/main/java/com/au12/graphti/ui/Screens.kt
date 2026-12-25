@@ -134,8 +134,8 @@ fun MenuSheet(
                 val s = osStatus
                 Text(
                     if (s == null) "Status: reading…" else buildString {
-                        append("Status: ").append(com.au12.graphti.core.OsMemory.contextName(s.context))
-                        s.window?.let { w -> append("\nWindow: X ").append(fmt(w.xmin)).append(" to ").append(fmt(w.xmax)).append(", Y ").append(fmt(w.ymin)).append(" to ").append(fmt(w.ymax)) }
+                        append("Status: ").append(s.name)
+                        s.graph?.window?.let { w -> append("\nWindow: X ").append(fmt(w.xmin)).append(" to ").append(fmt(w.xmax)).append(", Y ").append(fmt(w.ymin)).append(" to ").append(fmt(w.ymax)) }
                     },
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -207,7 +207,7 @@ fun TipsCard(modifier: Modifier = Modifier, onDone: () -> Unit) {
             Spacer(Modifier.height(12.dp))
             for ((head, body) in listOf(
                 "Double-tap the screen" to "for the desk: paper tape of your answers, saved notes, the guidebook, files and settings.",
-                "Drag or pinch a graph" to "to pan and zoom it. Lift your fingers and it redraws.",
+                "Drag or pinch a graph" to "to pan and zoom it. The calculator redraws it as you go.",
                 "Turn your phone sideways" to "for a two-handed layout with the keys either side of the screen.",
             )) {
                 Text(head, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)

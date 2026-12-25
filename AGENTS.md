@@ -21,6 +21,12 @@ Adam's own calculator is a TI-84 Plus; that is the model to get right first.
   add Texas Instruments' logo, model names, product artwork or a copy of its faceplate to the app, the
   icon, the docs or the store listing. Key legends state what each key does under the real OS, spelled the
   way the OS spells them; that part must stay accurate (2nd + mode is quit, and so on).
+- **Touch knows nothing about phones.** Positions on the calculator's screen are calculator dots. `LcdGeometry` is the
+  only place pixels and dots meet, for drawing and for touch alike; never compute one anywhere else, and never write
+  a screen size, density or phone model into code. The rule for graphs: the point under the fingers stays under the
+  fingers, whatever lands, lifts or redraws.
+- **One graph redraw at a time.** Only `GraphRedraw` writes the window, and never while the OS is plotting (the write
+  would be lost). A picture on show always carries the window it was plotted for (`LcdFrame`).
 - **Tools open by double-tapping the screen** and are drawn as desk props (paper tape for history, sticky
   notes for saved states, a guidebook for command search). No tool strip on the faceplate.
 - **Stack.** Kotlin, Jetpack Compose, one activity. The core is C/C++ through the NDK. No large new
@@ -38,19 +44,26 @@ Adam's own calculator is a TI-84 Plus; that is the model to get right first.
 
 ## How it is tested
 
-Nobody can run a phone or TI's OS from a chat. So:
+Nobody can run a phone from a chat, and TI's OS only when Adam attaches his ROM. Keep a ROM he sends outside the
+repo (`/tmp`); it never goes into a commit, a fixture or CI. So:
 
 - `core/tests/core_tests.cpp` boots the demo ROM in the core alone.
 - `EmulatorTest` loads the core built for the host through the real JNI bridge and drives it with the
   app's own `Emulator` class: every key, quick taps, pause, saved states.
+- `AnyScreenTest` runs the real layout on 41 screen shapes with real touch events and reads the answer from the pixels.
+  Add a shape there when a phone misbehaves. `GraphTest` and `GraphRedrawTest` cover the arithmetic and the redrawing.
+- `RealOsTest` runs the whole app on the calculator's own OS: `GRAPHTI_ROM=/path/to/the.rom ./gradlew testDebugUnitTest`.
+  It is skipped without a ROM, so CI never runs it. Run it before any release that touches the graph, the keys or
+  the OS's memory. If there is no ROM in the chat, say that it wasn't run.
 - `ThemeTest` checks every built-in theme has all 50 keys, in bounds, not overlapping.
 - `ScreenshotTest` renders the real Compose faceplate on the JVM and writes the README pictures.
   Look at those PNGs after any visual change; it is the only way to see the UI here.
-- Anything that depends on the real OS (the touch layer reading OS memory) must check the OS version, fall
-  back to plain key presses, and be covered by an in-app self-test Adam can run and send back in the debug log.
+- Anything that depends on the real OS (the touch layer reading OS memory) must check what it reads for sense, fall
+  back to plain key presses, and say what it did in the debug log. What is known about the OS's memory, and how it was
+  confirmed, is in `docs/development.md`; add to it when something new is measured.
 
-Run before every push: the core tests and `./gradlew testDebugUnitTest assembleDebug`
-(`docs/development.md`). An ordinary push does not start CI.
+Run before every push: the core tests and `./gradlew testDebugUnitTest :app:lintDebug assembleDebug`
+(`docs/development.md`). Lint is what catches a call that older Android versions don't have. An ordinary push does not start CI.
 
 ## Releases
 
@@ -67,4 +80,3 @@ just finished, what is half done, and the next step. Every chat starts cold and 
 ## Open decisions (Adam's call)
 
 - Whether Graphti is only for him and family or will be shared publicly.
-- The icon was made without options to choose from; offer alternatives when he asks.

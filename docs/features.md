@@ -30,6 +30,8 @@ Every key shows three things: its own function, its `2nd` function (amber) and i
   open Settings.
 - **One-handed.** Settings → One-handed → Left or Right makes the faceplate 84% of the screen's width, moves it
   toward that side and down to the bottom. It applies only while the phone is upright.
+- **Any screen.** The faceplate fits itself to whatever window Graphti has: any size, shape or density, folded,
+  split-screen or in a pop-up. Touches are read from where things were drawn, so nothing depends on which phone it is.
 
 Graphti follows the phone's own rotation setting. Turn auto-rotate off to keep it upright.
 
@@ -62,6 +64,8 @@ units, a colour that isn't `#RRGGBB`) is refused with the list of problems. The 
 - **Save** checks the faceplate first and lists anything that would stop it working.
 
 ## Screen
+
+The screen is as large as its glass allows, and every dot starts and ends on a whole pixel.
 
 - **Reflective** (default): separate dots, a faint grid and a soft shadow, like an unlit LCD.
 - **Crisp**: solid pixels, no grid.
@@ -169,13 +173,23 @@ can be held down.
 
 ## Graphs under your fingers
 
-On the graph screen, drag with one finger to move the graph and pinch with two to zoom. While your fingers
-are down the picture follows them; when they lift, Graphti sets the calculator's window (Xmin, Xmax, Ymin,
-Ymax) to what you see and the calculator redraws. WINDOW shows the new values, and ZOOM still works as usual.
-Xscl and Yscl are left alone.
+On the graph screen, drag with one finger to move the graph and pinch with two to zoom.
 
-This reads and writes the calculator OS's memory, so it acts only while the OS says the graph is showing,
-and it checks again just before writing. Switch it off in Settings ("Pan and zoom graphs").
+- **The point you touch stays under your finger.** With two fingers, the point between them does. Adding or
+  lifting a finger never makes the graph jump, and you can start the next drag before the calculator has caught up.
+- **It redraws as you go.** Graphti sets the calculator's window (Xmin, Xmax, Ymin, Ymax) and has the calculator
+  draw it, running it as fast as your phone can for those moments. You see only finished pictures: until the next
+  one is ready the last one moves with your finger, so the part you uncover fills in a moment later. A graph that
+  takes the calculator a long time is shown being plotted after about a second.
+- **The numbers stay short.** A pan moves by whole dots, so a friendly window stays friendly. A zoom rounds the
+  size of a dot to three digits and puts 0 on a dot, so the graph may settle by up to a dot as you lift. WINDOW
+  shows the new values, and ZOOM still works as usual. Xscl and Yscl are left alone.
+- **TRACE carries on** after a drag, with its cursor back in the middle.
+- **Split screens.** In Horiz and G-T only the graph's part of the screen moves.
+- **Limits.** A pinch stops before the calculator would answer with ERR:WINDOW RANGE.
+
+This reads and writes the calculator OS's memory, so it acts only while the OS says the graph itself is showing
+(not a menu over it), and it checks again just before writing. Switch it off in Settings ("Pan and zoom graphs").
 
 ## Smart speed
 
@@ -215,5 +229,6 @@ sideways layout. Settings → "Show the tips again" brings it back.
 
 ## Debug log
 
-Switch on "Debug log" in the menu to record key presses and other detail, then "Send the debug log" to
-share it as one text file. Start-up, ROM loading and errors are recorded even when it is off.
+Switch on "Debug log" in the menu to record key presses, graph drags and other detail, then "Send the debug
+log" to share it as one text file. Start-up, ROM loading and errors are recorded even when it is off, and the
+file always says how the faceplate fitted your screen.

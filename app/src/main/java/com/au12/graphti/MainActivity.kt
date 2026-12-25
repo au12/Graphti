@@ -134,6 +134,7 @@ class MainActivity : ComponentActivity() {
         app.emulator.pause()
     }
 
+    @android.annotation.SuppressLint("RestrictedApi")       // lint mistakes the activity's own method for a library's
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (!keyboardToCalculator || app.emulator.machine.value == null) return super.dispatchKeyEvent(event)
         val held = when (event.keyCode) {
@@ -161,6 +162,9 @@ class MainActivity : ComponentActivity() {
         return super.dispatchKeyEvent(event)
     }
 
+    /** How the faceplate last fitted itself to the screen, for the debug log. */
+    var laidOut = "not laid out yet"
+
     fun shareDebugLog() {
         // What the screen shows right now, read on the emulator thread: a blank screen shows up here.
         app.emulator.post {
@@ -179,6 +183,9 @@ class MainActivity : ComponentActivity() {
             appendLine("Graphti ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
             appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
             appendLine("Calculator: ${m?.model ?: "none"}, OS ${m?.osVersion ?: "-"}, demo=${m?.demo ?: false}")
+            val d = window.decorView; val c = resources.configuration
+            appendLine("Window: ${d.width} x ${d.height} px, ${c.screenWidthDp} x ${c.screenHeightDp} dp at ${c.densityDpi} dpi, text x${c.fontScale}${if (isInMultiWindowMode) ", sharing the screen" else ""}")
+            appendLine("Faceplate: $laidOut")
             appendLine("Theme: ${app.settings.themeId}, screen: ${app.settings.lcdStyle}, haptics: ${app.settings.haptics}")
             appendLine("Screen: $screen")
             appendLine("Desk: ${app.tape.all().size} printouts, ${app.notes.list().size} notes, ${app.rewind.list().size} rewind points")
@@ -328,7 +335,7 @@ private fun GraphtiScreen(app: GraphtiApp, activity: MainActivity) {
         scope.launch {
             val text = withContext(kotlinx.coroutines.Dispatchers.IO) {
                 runCatching {
-                    activity.contentResolver.openInputStream(uri)!!.use { it.readNBytes(com.au12.graphti.theme.ThemeLibrary.MAX_BYTES + 1) }.toString(Charsets.UTF_8)
+                    activity.contentResolver.openInputStream(uri)!!.use(com.au12.graphti.theme.ThemeLibrary::read)
                 }.getOrNull()
             }
             if (text == null) { snackbar.showSnackbar("That file couldn't be read."); return@launch }
@@ -396,8 +403,8 @@ private fun GraphtiScreen(app: GraphtiApp, activity: MainActivity) {
                             // with the desk docked beside the calculator, double-tap opens the menu instead
                             onLcdDoubleTap = { if (docked) menuOpen = true else deskOpen = !deskOpen },
                             modifier = slot.modifier, biasX = slot.biasX, biasY = slot.biasY,
-                            graphGestures = !deskOpen && settings.graphGestures && osStatus?.context == com.au12.graphti.core.OsMemory.CX_GRAPH,
-                            onGraphGesture = { dx, dy, scale -> app.emulator.graphGesture(dx, dy, scale, 0.0, 0.0) },
+                            graphGestures = !deskOpen && settings.graphGestures,
+                            onLaidOut = { activity.laidOut = it; app.log.detail("laid out: $it") }, onNote = app.log::detail,
                         )
                     })
             }

@@ -86,6 +86,11 @@ tasks.withType<Test>().configureEach {
     systemProperty("graphti.screenshots", rootProject.file("docs/screenshots").absolutePath)
     systemProperty("roborazzi.test.record", project.hasProperty("screenshots").toString())
     System.getenv("ROBOLECTRIC_REPO")?.let { systemProperty("robolectric.dependency.repo.url", it) }
+    // RealOsTest runs only when this names a ROM of your own; saying so here makes Gradle run it when it is given.
+    val rom = System.getenv("GRAPHTI_ROM") ?: ""
+    inputs.property("graphti.rom", rom)
+    // Java loads a native library once per process, and RealOsTest loads the core through Robolectric, EmulatorTest without it.
+    if (rom.isNotEmpty()) setForkEvery(1L)
     maxHeapSize = "2g"
 }
 

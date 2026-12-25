@@ -8,6 +8,16 @@ A fresh ROM starts switched off and Graphti presses `on` for you. If the screen 
 If it is still blank, double-tap where the screen is, open Settings, choose "Reset the calculator", and
 send the debug log if that does not help.
 
+## A graph doesn't stay under my finger
+
+Before 0.7.2 it didn't, on any phone. Update first. If it still slips, switch on the debug log (below), drag the
+graph once or twice and send the log: it records the shape of your screen, where each drag began and ended, and the
+window before and after.
+
+If dragging does nothing, check that "Pan and zoom graphs" is on in Settings and that the graph itself is showing,
+not a menu over it. While the calculator is busy with something else, such as a CALC result, the graph moves back
+if it can't be redrawn.
+
 ## A key does nothing, or the wrong thing happens
 
 Run the key-test demo (it is offered when no ROM is loaded; clearing the app's storage brings that screen
@@ -21,8 +31,8 @@ right. Turn auto-rotate off in Android's quick settings to keep the upright face
 
 ## The picture looks soft or uneven
 
-The reflective screen draws a grid between dots. On small or low-density displays the dots may not land on
-whole pixels. Try the Crisp screen style in the menu.
+The calculator's 96 dots rarely divide evenly into a phone's pixels, so some columns are one pixel wider than
+their neighbours. On a small or low-density display you may notice it. Try the Crisp screen style in the menu.
 
 ## Sending a debug log
 
@@ -31,5 +41,5 @@ whole pixels. Try the Crisp screen style in the menu.
 2. Do the thing that goes wrong.
 3. Open Settings again and choose "Send the debug log".
 
-The file lists the app version, your device model and Android version, the calculator model and OS
-version, your settings, and recent events. It does not contain your ROM or the calculator's memory.
+The file lists the app version, your device model and Android version, the size and density of its screen, the
+calculator model and OS version, your settings, and recent events. It does not contain your ROM or the calculator's memory.

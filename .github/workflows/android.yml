@@ -40,7 +40,7 @@ jobs:
             echo "::warning::No signing secrets. This APK is signed with a throwaway key and cannot update an installed copy."
           fi
       - name: Test and build
-        run: ./gradlew --no-daemon testDebugUnitTest assembleRelease
+        run: ./gradlew --no-daemon testDebugUnitTest :app:lintDebug assembleRelease
       - name: Name the package
         run: |
           mkdir -p out

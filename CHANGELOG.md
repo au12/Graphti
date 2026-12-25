@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.7.2 — 2026-12-25
+
+Dragging and pinching a graph works properly now, on any screen: the point you touch stays under your finger.
+
+### Fixed
+- **Graphs follow your fingers.** Graphti measured each new touch from where the last one had ended, so from the second drag on the graph leapt away as soon as you touched it, and adding or lifting a finger made it leap again. That was a mistake in Graphti and it happened on every phone. The point under your finger now stays there, with one finger or more, however soon you touch the graph again.
+- **Any screen.** Touches are read from where the calculator's screen was actually drawn, so size, density, rotation, split screen and folding make no difference. Tested on 41 screen shapes, from a 3.2 inch phone to a 14 inch tablet.
+- **Drags made while the calculator was still drawing are no longer lost.** They used to leave a picture that didn't match the window it was supposed to show.
+- **The picture doesn't jump back when you lift your finger.** It stays where you left it until the new one is ready.
+- **Menus over a graph are left alone.** With ZOOM, CALC or another menu open, a touch could move the graph behind it and close the menu.
+- **Horiz and G-T split screens** moved by the wrong amount. Now only the graph's part of the screen moves, and by the right amount.
+- **TRACE carries on after a drag**, and a waiting `2nd` no longer turns the redraw into TABLE.
+- **Repeated digits arrive when typing.** Type it and hardware keyboards could drop a key pressed twice in a row: 1000077 arrived as 107.
+- **Importing a faceplate works on Android 8 to 12.** It always said the file couldn't be read there.
+- **No stuck keys.** When Android takes a touch away, for a swipe home or a call, the key is let go and a half-made drag is undone.
+
+### Changed
+- **The graph redraws while you drag**, not only when you lift. Graphti runs the calculator as fast as your phone can for those moments and shows only finished pictures. A graph that takes the calculator a long time is shown being plotted after about a second.
+- **Shorter numbers in WINDOW.** A pan moves by whole dots, so a friendly window stays friendly. A zoom rounds the size of a dot to three digits and puts 0 on a dot.
+- **The calculator's screen fills its glass.** It used to be rounded down to a whole number of pixels per dot, which left a margin on most phones.
+- **The debug log** says how the faceplate fitted your screen, where each drag began and ended, and how long the redraw took.
+
 ## v0.7.1 — 2026-12-20
 
 Fixes the blank screen on phones. Every earlier build was affected on every Android phone.

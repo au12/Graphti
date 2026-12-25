@@ -112,6 +112,20 @@ class ThemeLibraryTest {
         assertEquals(96f, screen.lcd.w, 0.001f)
     }
 
+    /** Files arrive in pieces of any size, and one far too big is cut off and then refused. */
+    @Test fun aFileIsReadToTheEndButNoFurtherThanItNeedsToBe() {
+        class Slow(bytes: ByteArray, val most: Int) : java.io.ByteArrayInputStream(bytes) {
+            override fun read(b: ByteArray, off: Int, len: Int) = super.read(b, off, minOf(len, most))
+            val left get() = count - pos
+        }
+        val text = ThemeJson.encode(classic.copy(id = "mine", name = "Mine \u2713"))
+        for (most in listOf(1, 700, 100_000)) assertEquals(text, ThemeLibrary.read(Slow(text.toByteArray(), most)))
+        assertTrue(lib().import(ThemeLibrary.read(Slow(text.toByteArray(), 700))) is ImportResult.Added)
+        val huge = Slow(ByteArray(3_000_000) { 'x'.code.toByte() }, 5000); val cut = ThemeLibrary.read(huge)
+        assertEquals(ThemeLibrary.MAX_BYTES + 1, cut.length); assertTrue("stopped reading", huge.left > 2_000_000)
+        assertTrue((lib().import(cut) as ImportResult.Refused).problems.single().contains("too large"))
+    }
+
     @Test fun overlapsAreFound() {
         val t = classic
         assertTrue(ThemeEdits.overlapping(t).isEmpty())

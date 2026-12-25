@@ -189,8 +189,9 @@ class EmulatorTest {
     @Test fun graphGestureNeverTouchesTheDemo() {
         assertEquals(0, open(rom.path, powerOn = true))
         val before = run { NativeCore.peekBlock(com.au12.graphti.core.OsMemory.XMIN, 36)!!.toList() }
-        emulator.graphGesture(10.0, 0.0, 2.0, 0.0, 0.0)
-        Thread.sleep(200)
+        emulator.resume()
+        val ticket = emulator.showGraph(com.au12.graphti.core.GraphWindow(-5.0, 5.0, -5.0, 5.0), final = true)
+        waitFor("the ask to be turned down") { emulator.frame.value.answered >= ticket }
         assertEquals(before, run { NativeCore.peekBlock(com.au12.graphti.core.OsMemory.XMIN, 36)!!.toList() })
         assertNull("no OS status with the demo", emulator.osStatus.value)
     }

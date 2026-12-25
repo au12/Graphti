@@ -13,10 +13,11 @@ draws a faceplate made for thumbs, and it is growing the things a phone can do t
 
 - **Runs the real calculator.** Load a ROM made from your own calculator and it boots, pixel for pixel.
 - **Faceplates as themes.** Three layouts are built in. Every key shows its main, `2nd` and `alpha` function.
-- **Any way you hold it.** Landscape splits the keys either side of the screen, tablets keep the desk open beside the faceplate, and a one-handed mode moves the keys toward your thumb.
+- **Any screen, any way you hold it.** It fits itself to every size and shape of phone. Landscape splits the keys either side of the screen, tablets keep the desk open beside the faceplate, and a one-handed mode moves the keys toward your thumb.
 - **Make your own faceplate.** Drag keys around, resize them, relabel and recolour them, and share the result as a file.
 - **A screen that looks like a screen.** Crisp, reflective (dot grid and soft shadow) or backlit.
-- **Made for touch.** Multi-touch keys, haptic clicks, and quick taps are never missed. Drag and pinch graphs.
+- **Made for touch.** Multi-touch keys, haptic clicks, and quick taps are never missed.
+- **Graphs under your fingers.** Drag to move, pinch to zoom. The point you touch stays under your finger and the calculator redraws as you go.
 - **No waiting.** Smart speed runs the calculator up to 4 times faster while it works.
 - **A desk under the calculator.** Double-tap the screen: a paper tape of every answer, sticky notes that save the whole calculator, rewind, and a card to type or paste an expression.
 - **Files in and out.** Send programs and lists to the calculator, turn a CSV into lists, and share what's on the calculator.
@@ -66,9 +67,8 @@ calculator you own and import it once. [docs/rom.md](docs/rom.md) explains how.
 
 - Monochrome models only: TI-83 Plus, TI-83 Plus Silver Edition, TI-84 Plus, TI-84 Plus Silver Edition.
 - Tapping the calculator's screen itself (to place the graph cursor or pick a menu item) is not built yet.
-  It needs a debug log from a real calculator OS first.
-- Built and tested by automated tests and on the build machine. See
-  [docs/troubleshooting.md](docs/troubleshooting.md) if something is off on your device, and send the debug log.
+- Tried by hand on one phone so far, a Galaxy S24 Ultra with a TI-84 Plus ROM. Everything else is covered by
+  automated tests. See [docs/troubleshooting.md](docs/troubleshooting.md) if something is off on yours.
 
 ## More
 

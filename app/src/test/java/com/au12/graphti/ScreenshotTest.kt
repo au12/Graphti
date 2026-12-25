@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.test.core.app.ApplicationProvider
+import com.au12.graphti.core.LcdFrame
 import com.au12.graphti.core.LcdSource
 import com.au12.graphti.core.LcdStyle
 import com.au12.graphti.core.NativeCore
@@ -46,8 +47,8 @@ class ScreenshotTest {
 
     /** A demo graph: axes, a parabola and a sine wave. No calculator software involved. */
     private class DemoScreen : LcdSource {
-        override val frame = MutableStateFlow(1L)
         private val px = ByteArray(NativeCore.LCD_W * NativeCore.LCD_H)
+        override val frame = MutableStateFlow(LcdFrame(px))
         init {
             val ox = 40; val oy = 36; val k = 6.0
             fun set(x: Int, y: Int) { if (x in 0 until NativeCore.LCD_W && y in 0 until NativeCore.LCD_H) px[y * NativeCore.LCD_W + x] = 255.toByte() }
@@ -66,7 +67,6 @@ class ScreenshotTest {
                 }
             }
         }
-        override fun copyLcd(out: ByteArray) { System.arraycopy(px, 0, out, 0, px.size) }
     }
 
     @Test fun faceplates() {

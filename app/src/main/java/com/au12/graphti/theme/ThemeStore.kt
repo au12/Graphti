@@ -103,6 +103,13 @@ class ThemeLibrary(builtIns: List<Theme>, private val dir: File) {
 
     companion object {
         const val MAX_BYTES = 256 * 1024
+
+        /** The text of a faceplate file, cut just past [MAX_BYTES]. (InputStream.readNBytes would need Android 13.) */
+        fun read(file: java.io.InputStream): String {
+            val out = java.io.ByteArrayOutputStream(); val part = ByteArray(8192)
+            while (out.size() <= MAX_BYTES) { val n = file.read(part, 0, minOf(part.size, MAX_BYTES + 1 - out.size())); if (n < 0) break; out.write(part, 0, n) }
+            return out.toByteArray().toString(Charsets.UTF_8)
+        }
         private val ORDER = listOf("classic-five", "menu-row", "big-pad")
 
         /** Ids name files, so keep them to lower-case letters, digits and dashes. */
